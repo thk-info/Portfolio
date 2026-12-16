@@ -9,11 +9,11 @@ photo_reservee: Photo à venir
 
 # --- A. Qui je suis ---
 qui_suis_je_titre: Qui je suis
-# Texte de Himad, repris mot pour mot de ressource/À propos de moi.txt (la phrase en gras est mise en valeur).
+# Texte de Himad, repris de ressource/À propos de moi.txt.
 qui_suis_je:
   - "Je m'appelle Himad Touré. Je suis quelqu'un de curieux, qui aime apprendre, découvrir et comprendre le monde qui m'entoure. J'aime explorer différents domaines, relever de nouveaux défis et développer de nouvelles compétences."
   - "L'informatique et la cybersécurité occupent une place importante dans mon parcours, mais elles ne définissent pas à elles seules mes centres d'intérêt."
-  - "J'aime particulièrement le dessin. Je prends plaisir à reproduire différentes formes, à imaginer des compositions et, actuellement, **à m'entraîner notamment au dessin de portraits**. C'est une activité qui me permet de développer ma créativité et ma patience."
+  - "J'aime particulièrement le dessin. Je prends plaisir à reproduire différentes formes et à imaginer des compositions. C'est une activité qui me permet de développer ma créativité et ma patience. « Je ne suis ni dessinateur ni peintre ; mes dessins sont de l'écriture dénouée et renouée autrement » (d'après Jean Cocteau)."
   - "J'apprécie également beaucoup les animaux et le contact avec la nature. Les promenades en plein air sont pour moi une occasion de profiter des paysages, de découvrir de nouveaux endroits et de prendre du recul."
   - "Un autre de mes projets est de voyager davantage. J'aimerais visiter différents pays, découvrir leurs cultures, leurs paysages et rencontrer des personnes aux parcours différents. Je vois les voyages comme une belle occasion d'apprendre et d'élargir ma vision du monde."
   - "À travers mes études comme dans ma vie personnelle, j'ai envie de continuer à apprendre, d'explorer de nouvelles possibilités et de construire un parcours qui me ressemble."

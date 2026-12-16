@@ -10,6 +10,9 @@ ordre: 3
 outils: [Flask, PostgreSQL, SQLAlchemy, Flask-Login, Bootstrap, Chart.js, Tesseract.js]
 competences: [programmer, securiser]
 depot_github: ""
+photo: ../../assets/stage/artci-batiment.webp
+photo_alt: "Façade du siège de l'ARTCI à Abidjan, où l'application a été développée."
+disposition: cote
 points: [Flask, OCR, PostgreSQL]
 visuel_page: ../../assets/stage/artci-batiment.webp
 visuel_page_alt: Façade du siège de l'ARTCI à Abidjan, avec l'enseigne sur le toit et une allée pavée bordée de pelouse.

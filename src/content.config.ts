@@ -27,7 +27,8 @@ const projets = defineCollection({
       photo_alt: z.string().optional(),
       // superpose = texte posé sur la zone vide de la photo ; cote = texte à côté
       disposition: z.enum(['superpose', 'cote']).default('cote'),
-      photo_entiere: z.boolean().default(false),         // true = pas de fondu sur les bords (image avec du texte)
+      // ovale = fondu en ellipse ; bords = fondu léger sur les quatre bords (image avec du texte)
+      fondu: z.enum(['ovale', 'bords']).default('ovale'),
       points: z.array(z.string()).default([]),           // points clés, en mono (ex. « NAT/PAT »)
       // true = projet listé sur « Autres réalisations » au lieu de la page Projets
       autre: z.boolean().default(false),

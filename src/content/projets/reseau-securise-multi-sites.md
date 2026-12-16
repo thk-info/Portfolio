@@ -10,6 +10,12 @@ outils: [OpenWrt, OPNsense, WireGuard, OpenVPN, Active Directory, Squid, syslog-
 competences: [administrer, securiser]
 depot_github: https://github.com/thk-info/SAE3.Cyber.03-Concevoir-un-reseau-informatique-securise-multi-sites
 reference_sae: SAÉ 3.Cyber.03
+photo: ../../assets/projets/multi-sites/machines-xen-marge.webp
+visuel_page: ../../assets/projets/multi-sites/machines-xen.webp
+visuel_page_alt: "Xen Orchestra : la liste des 12 machines virtuelles du projet, toutes démarrées."
+photo_alt: "Xen Orchestra : la liste des 12 machines virtuelles du projet, toutes démarrées."
+disposition: cote
+fondu: bords
 points: [OpenWrt · OPNsense, WireGuard, OpenVPN + Active Directory, DMZ · Bastion]
 brouillon: false
 ---

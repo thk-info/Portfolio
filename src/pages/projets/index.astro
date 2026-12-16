@@ -52,7 +52,7 @@ const total = publies.length;
           <div class="conteneur grille">
             {texte}
             {d.photo && (
-              <div class:list={['image', { entiere: d.photo_entiere }]}>
+              <div class:list={['image', { bords: d.fondu === 'bords' }]}>
                 <Image src={d.photo} alt={d.photo_alt ?? ''} widths={[640, 1000, 1268]} sizes="(min-width: 64rem) 44rem, 100vw" loading={i === 0 ? 'eager' : 'lazy'} />
               </div>
             )}
@@ -138,7 +138,10 @@ const total = publies.length;
   }
   .compteur { margin: 0; display: flex; align-items: baseline; gap: 0.75rem; }
   .nombre { color: var(--blanc); font-weight: 800; font-style: italic; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1; }
-  /* Image avec du texte : montrée en entier, sans fondu */
-  .image.entiere, .image.entiere :global(img) { -webkit-mask-image: none; mask-image: none; }
-  .image.entiere :global(img) { border-radius: var(--rayon-bouton); }
+  /* Image avec du texte : fondu léger sur les bords, le centre reste net */
+  .image.bords :global(img) {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent 0, #000 11%, #000 89%, transparent);
+            mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent), linear-gradient(180deg, transparent 0, #000 11%, #000 89%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
 </style>

@@ -11,10 +11,12 @@ outils: [Java, Arduino, MySQL, TCP/IP, UML (PlantUML)]
 competences: [programmer, connecter]
 depot_github: https://github.com/thk-info/GameRoom-Controller
 reference_sae: SAÉ 33
-photo: ../../assets/projets/gameroom/gameroom-controller.webp
+photo: ../../assets/projets/gameroom/gameroom-controller-marge.webp
+visuel_page: ../../assets/projets/gameroom/gameroom-controller.webp
+visuel_page_alt: "Illustration de GameRoom Controller : l'application de l'employé, la carte Arduino, la base MySQL et le poste du joueur sont reliés au serveur Java."
 photo_alt: "Illustration de GameRoom Controller : l'application de l'employé, la carte Arduino, la base MySQL et le poste du joueur sont reliés au serveur Java."
 disposition: cote
-photo_entiere: true
+fondu: bords
 points: [En cours, Java · Arduino, MySQL, TCP/IP]
 captures:
   - { image: ../../assets/projets/gameroom/maquette-client.webp, alt: "Maquette de la fenêtre principale : un tableau liste quatre postes avec leur état, le joueur, le temps restant et les boutons Démarrer, Prolonger et Arrêter.", legende: Maquette de l'application de l'employé }
