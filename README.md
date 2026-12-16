@@ -212,3 +212,7 @@ git push
 ```
 
 Si le dépôt change de nom, modifier `base` dans `astro.config.mjs`.
+
+## Droits
+
+© 2026 Himad Touré. Tous droits réservés.
