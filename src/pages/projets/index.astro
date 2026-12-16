@@ -52,7 +52,7 @@ const total = publies.length;
           <div class="conteneur grille">
             {texte}
             {d.photo && (
-              <div class="image">
+              <div class:list={['image', { entiere: d.photo_entiere }]}>
                 <Image src={d.photo} alt={d.photo_alt ?? ''} widths={[640, 1000, 1268]} sizes="(min-width: 64rem) 44rem, 100vw" loading={i === 0 ? 'eager' : 'lazy'} />
               </div>
             )}
@@ -138,4 +138,7 @@ const total = publies.length;
   }
   .compteur { margin: 0; display: flex; align-items: baseline; gap: 0.75rem; }
   .nombre { color: var(--blanc); font-weight: 800; font-style: italic; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1; }
+  /* Image avec du texte : montrée en entier, sans fondu */
+  .image.entiere, .image.entiere :global(img) { -webkit-mask-image: none; mask-image: none; }
+  .image.entiere :global(img) { border-radius: var(--rayon-bouton); }
 </style>
