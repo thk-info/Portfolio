@@ -1,0 +1,27 @@
+# Réglages généraux du site : nom, menu, pied de page.
+nom: Himad Touré
+titre_site: Himad Touré · Portfolio
+description: Étudiant en BUT Réseaux & Télécommunications, parcours Cybersécurité, à l'IUT de Valence. Projets, parcours et compétences.
+
+# Menu du haut (dans l'ordre). « page » = adresse de la page.
+menu:
+  - { texte: À propos, page: /a-propos }
+  - { texte: Parcours, page: /parcours }
+  - { texte: Compétences, page: /competences }
+  - { texte: Projets, page: /projets }
+  - { texte: Homelab, page: /homelab }
+
+# Liens du pied de page (les essentiels seulement).
+pied_de_page:
+  - { texte: Projets, page: /projets }
+  - { texte: Parcours, page: /parcours }
+  - { texte: Compétences, page: /competences }
+  - { texte: À propos, page: /a-propos }
+  - { texte: Projet professionnel, page: /projet-professionnel }
+  - { texte: Contact, page: /contact }
+
+mention: © 2027 Himad Touré
+
+# En-tête : pastille de l'accueil et bouton de droite.
+pastille: Recherche stage + alternance
+bouton_contact: Me contacter

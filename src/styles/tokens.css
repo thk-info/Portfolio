@@ -1,0 +1,65 @@
+/* =====================================================================
+   TOKENS DU SITE : toutes les couleurs, polices et espacements.
+   C'est le seul fichier à modifier pour changer l'apparence générale.
+   ===================================================================== */
+
+:root {
+  /* --- Fonds (un seul accent : le vert-jaune #DCF33E) --- */
+  --fond: #000000;            /* fond de page */
+  --fond-specs: #080808;      /* sections « techniques » (grille de points) */
+  --points: #1c1c1c;          /* points de la grille */
+  --carte: transparent;       /* pas de cartes grises remplies */
+  --carte-bord: #2a2a2a;      /* bord fin des rares cartes */
+  --separateur: #2a2a2a;      /* filets 1 px */
+
+  /* --- Textes --- */
+  --texte: #d9d9d9;           /* texte courant */
+  --texte-fort: #ffffff;      /* titres */
+  --texte-doux: #a4a4a4;      /* texte secondaire */
+  --texte-mono: #a4a4a4;      /* fiches techniques en mono */
+
+  /* --- Accent --- */
+  --accent: #dcf33e;          /* vert-jaune : liens, survols, LED (texte noir sur ce fond) */
+  --accent-survol: #ecfa8a;
+  --accent-attenue: #686868;  /* éléments désactivés (« Bientôt ») */
+
+  /* --- Polices --- */
+  --police-titre: 'Inter', system-ui, sans-serif;
+  --police-texte: 'Inter', system-ui, sans-serif;
+  --police-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* --- Tailles de texte (fluides) --- */
+  --taille-hero: clamp(2.75rem, 9vw, 6.5rem);
+  --taille-h1: clamp(2.25rem, 6vw, 4rem);
+  --taille-h2: clamp(1.75rem, 4vw, 3rem);
+  --taille-h3: clamp(1.25rem, 2vw, 1.6rem);
+  --taille-texte: 1.125rem;
+  --taille-petit: 0.95rem;
+  --taille-mono: 0.875rem;
+
+  /* --- Espacements --- */
+  --esp-1: 0.25rem;
+  --esp-2: 0.5rem;
+  --esp-3: 1rem;
+  --esp-4: 1.5rem;
+  --esp-5: 2.5rem;
+  --esp-6: 4rem;
+  --esp-7: 7rem;
+
+  /* --- Mise en page --- */
+  --largeur: 72rem;           /* largeur max du contenu */
+  --largeur-texte: 44rem;     /* largeur max d'un paragraphe */
+  --hauteur-nav: 4rem;
+  --rayon: 6px;
+  --duree: 600ms;             /* durée des animations d'apparition */
+
+  /* --- Refonte : nouvelle palette (un seul accent) --- */
+  --noir: #000000;
+  --noir-1: #080808;          /* sections alternées */
+  --noir-2: #111111;
+  --blanc: #ffffff;           /* titres */
+  --texte-2: #a4a4a4;         /* texte secondaire */
+  --texte-3: #686868;         /* petits détails */
+  --filet: #2a2a2a;           /* filets 1 px */
+  --rayon-bouton: 6px;
+}

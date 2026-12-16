@@ -1,0 +1,201 @@
+---
+// Globe de l'accueil : la Terre en vert fluo, continents reconnaissables, qui tourne lentement.
+// Dessin maison en <canvas> : carte à plat projetée pixel par pixel sur une sphère éclairée, sans bibliothèque.
+// Les contours des terres viennent de public/globe/terre.json (Natural Earth, domaine public),
+// généré par « npm run terre ». Tant que ce fichier manque, un globe en fil de fer s'affiche.
+// Décoratif (aria-hidden). Immobile si l'utilisateur a demandé moins d'animations.
+import { lien } from '../lib/outils';
+
+interface Props { duree?: number } // durée d'un tour, en secondes
+const { duree = 24 } = Astro.props;
+const R = 50;
+const paralleles = [-60, -30, 0, 30, 60].map((lat) => {
+  const a = (lat * Math.PI) / 180;
+  return { y: R * Math.sin(a), demi: R * Math.cos(a) };
+});
+const meridiens = [0, 30, 60, 90, 120, 150];
+---
+<div class="globe-boite" aria-hidden="true" data-duree={duree} data-terre={lien('/globe/terre.json')}>
+  <canvas class="terre"></canvas>
+  <!-- Repli : globe en fil de fer, remplacé par la Terre dès que la carte est chargée -->
+  <svg class="globe" viewBox="-53 -53 106 106" focusable="false">
+    <circle r={R} />
+    {paralleles.map((p) => <line x1={-p.demi} x2={p.demi} y1={p.y} y2={p.y} />)}
+    {meridiens.map((m) => <ellipse class="meridien" data-angle={m} rx={Math.abs(R * Math.cos((m * Math.PI) / 180))} ry={R} />)}
+  </svg>
+</div>
+
+<style>
+  .globe-boite { position: relative; width: 100%; aspect-ratio: 1; }
+  .terre { position: absolute; inset: -12%; width: 124%; height: 124%; display: none; }
+  .globe-boite.pret .terre { display: block; }
+  .globe-boite.pret .globe { display: none; }
+  .globe { display: block; width: 100%; height: auto; overflow: visible; }
+  .globe circle, .globe line, .globe ellipse { fill: none; stroke: var(--accent); stroke-width: 1; vector-effect: non-scaling-stroke; }
+  .globe line, .globe ellipse { opacity: 0.75; }
+</style>
+
+<script>
+  // Rendu « réaliste » sans bibliothèque :
+  // 1. la carte des terres est dessinée à plat (équirectangulaire) dans une image cachée ;
+  // 2. pour chaque pixel du disque, on calcule une fois sa latitude, sa longitude et son éclairage ;
+  // 3. à chaque image, on décale seulement la longitude (rotation) et on lit la couleur dans la carte.
+  const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const VERT = [220, 243, 62];
+  const OCEAN = [14, 18, 6];
+  const rad = Math.PI / 180;
+  const rgba = (a: number) => `rgba(${VERT[0]}, ${VERT[1]}, ${VERT[2]}, ${a})`;
+  const LARG = 1024, HAUT = 512; // résolution de la carte à plat
+
+  // Carte à plat : 1 = terre, 2 = côte (bord des terres), 0 = océan
+  const carteDesTerres = (anneaux: number[][][]) => {
+    const c = document.createElement('canvas'); c.width = LARG; c.height = HAUT;
+    const g = c.getContext('2d', { willReadFrequently: true })!;
+    g.fillStyle = '#fff';
+    for (const anneau of anneaux) {
+      // Rendre la longitude continue (un contour qui traverse l'antiméridien), puis dessiner 3 fois (-360, 0, +360).
+      const pts: number[][] = []; let decalage = 0;
+      anneau.forEach(([lo, la], k) => {
+        if (k > 0) { const d = lo - anneau[k - 1][0]; if (d > 180) decalage -= 360; else if (d < -180) decalage += 360; }
+        pts.push([lo + decalage, la]);
+      });
+      for (const s of [-360, 0, 360]) {
+        g.beginPath();
+        pts.forEach(([lo, la], k) => {
+          const x = ((lo + s + 180) / 360) * LARG, y = ((90 - la) / 180) * HAUT;
+          if (k) g.lineTo(x, y); else g.moveTo(x, y);
+        });
+        g.closePath(); g.fill();
+      }
+    }
+    const d = g.getImageData(0, 0, LARG, HAUT).data;
+    const terre = new Uint8Array(LARG * HAUT);
+    for (let k = 0; k < terre.length; k++) terre[k] = d[k * 4] > 127 ? 1 : 0;
+    // Côtes : terre touchant l'océan (pour un liseré plus clair)
+    for (let y = 1; y < HAUT - 1; y++) for (let x = 0; x < LARG; x++) {
+      const k = y * LARG + x;
+      if (terre[k] !== 1) continue;
+      const g1 = terre[y * LARG + ((x + 1) % LARG)], g2 = terre[y * LARG + ((x - 1 + LARG) % LARG)];
+      if (!g1 || !g2 || !terre[k - LARG] || !terre[k + LARG]) terre[k] = 2;
+    }
+    return terre;
+  };
+
+  document.querySelectorAll<HTMLElement>('.globe-boite').forEach((boite) => {
+    const duree = Number(boite.dataset.duree) || 24;
+    const canvas = boite.querySelector<HTMLCanvasElement>('canvas.terre')!;
+    const ctx = canvas.getContext('2d')!;
+
+    // --- Repli fil de fer : les méridiens « tournent » en faisant varier leur largeur ---
+    const meridiens = [...boite.querySelectorAll<SVGEllipseElement>('.meridien')];
+    const angles = meridiens.map((m) => Number(m.dataset.angle) * rad);
+    const filDeFer = (rotation: number) =>
+      meridiens.forEach((m, i) => m.setAttribute('rx', Math.abs(50 * Math.cos(angles[i] + rotation)).toFixed(2)));
+
+    // --- La Terre ---
+    let terre: Uint8Array | null = null;
+    let D = 0, R = 0; // diamètre de la sphère en pixels
+    let lignes: Int32Array, lons: Float32Array, ombres: Float32Array, grille: Uint8Array, image: ImageData;
+    const sphere = document.createElement('canvas');
+    const inclinaison = 18 * rad;
+
+    const preparer = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const W = Math.round(canvas.clientWidth * dpr);
+      if (!W) return false;
+      canvas.width = canvas.height = W;
+      R = Math.round(W * 0.4); D = 2 * R;
+      sphere.width = sphere.height = D;
+      image = sphere.getContext('2d')!.createImageData(D, D);
+      lignes = new Int32Array(D * D).fill(-1); lons = new Float32Array(D * D);
+      ombres = new Float32Array(D * D); grille = new Uint8Array(D * D);
+      const s0 = Math.sin(inclinaison), c0 = Math.cos(inclinaison);
+      const lumiere = [-0.45, 0.5, 0.74]; // vient d'en haut à gauche, vers l'avant
+      for (let py = 0; py < D; py++) for (let px = 0; px < D; px++) {
+        const nx = (px + 0.5 - R) / R, ny = (R - py - 0.5) / R;
+        const r2 = nx * nx + ny * ny;
+        if (r2 > 1) continue;
+        const nz = Math.sqrt(1 - r2), rho = Math.sqrt(r2), c = Math.asin(Math.min(1, rho));
+        const sc = Math.sin(c), cc = Math.cos(c);
+        const lat = rho ? Math.asin(cc * s0 + (ny * sc * c0) / rho) : inclinaison;
+        const lon = Math.atan2(nx * sc, rho * c0 * cc - ny * s0 * sc);
+        const k = py * D + px;
+        const latD = lat / rad, lonD = lon / rad;
+        lignes[k] = Math.min(HAUT - 1, Math.max(0, Math.floor(((90 - latD) / 180) * HAUT))) * LARG;
+        lons[k] = lonD;
+        const diffus = Math.max(0, nx * lumiere[0] + ny * lumiere[1] + nz * lumiere[2]);
+        ombres[k] = 0.22 + 0.78 * diffus; // lumière diffuse + un peu d'ambiance
+        grille[k] = Math.abs(latD - Math.round(latD / 30) * 30) < 0.35 ? 1 : 0; // parallèles
+      }
+      return true;
+    };
+
+    const dessiner = (rotationDeg: number) => {
+      if (!terre) return;
+      if (!D && !preparer()) return;
+      const px = image.data;
+      for (let k = 0; k < lignes.length; k++) {
+        const ligne = lignes[k], o = k * 4;
+        if (ligne < 0) { px[o + 3] = 0; continue; }
+        let lon = lons[k] + rotationDeg; // rotationDeg = longitude au centre du disque
+        lon = ((lon + 180) % 360 + 360) % 360;
+        const t = terre[ligne + Math.floor((lon / 360) * LARG) % LARG];
+        const f = ombres[k];
+        let r: number, g: number, b: number;
+        if (t) {
+          const clair = t === 2 ? 1.15 : 1;
+          r = VERT[0] * f * clair; g = VERT[1] * f * clair; b = VERT[2] * f * clair;
+        } else {
+          const meridien = Math.abs(lon - Math.round(lon / 30) * 30) < 0.35;
+          const fil = grille[k] || meridien ? 18 : 0; // grille très discrète sur l'océan
+          r = (OCEAN[0] + fil) * (0.5 + f); g = (OCEAN[1] + fil * 1.2) * (0.5 + f); b = (OCEAN[2] + fil * 0.3) * (0.5 + f);
+        }
+        px[o] = r; px[o + 1] = g; px[o + 2] = b; px[o + 3] = 255;
+      }
+      sphere.getContext('2d')!.putImageData(image, 0, 0);
+
+      const W = canvas.width, c = W / 2;
+      ctx.clearRect(0, 0, W, W);
+      // Halo d'atmosphère
+      const halo = ctx.createRadialGradient(c, c, R * 0.95, c, c, R * 1.24);
+      halo.addColorStop(0, rgba(0.4)); halo.addColorStop(1, rgba(0));
+      ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(c, c, R * 1.24, 0, 2 * Math.PI); ctx.fill();
+      // Sphère (bord adouci par un masque circulaire)
+      ctx.save(); ctx.beginPath(); ctx.arc(c, c, R - 0.5, 0, 2 * Math.PI); ctx.clip();
+      ctx.drawImage(sphere, c - R, c - R);
+      // Reflet
+      const reflet = ctx.createRadialGradient(c - R * 0.4, c - R * 0.45, 0, c - R * 0.4, c - R * 0.45, R * 0.6);
+      reflet.addColorStop(0, 'rgba(255, 255, 255, 0.18)'); reflet.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.fillStyle = reflet; ctx.fillRect(0, 0, W, W);
+      ctx.restore();
+      // Liseré lumineux du bord (atmosphère)
+      ctx.strokeStyle = rgba(0.6); ctx.lineWidth = Math.max(1, W / 320);
+      ctx.beginPath(); ctx.arc(c, c, R, 0, 2 * Math.PI); ctx.stroke();
+    };
+
+    // --- Animation (position de départ : Europe et Afrique de face) ---
+    const DEPART = 20; // longitude au centre au départ (20° E)
+    let t0 = 0, enCours = false, visible = true;
+    const boucle = (t: number) => {
+      if (!t0) t0 = t;
+      const r = (((t - t0) / 1000) / duree) * 360;
+      if (terre) dessiner(DEPART - r); else filDeFer(r * rad); // sens réel de rotation : d’ouest en est
+      if (!calme.matches && visible) requestAnimationFrame(boucle); else enCours = false;
+    };
+    const demarrer = () => {
+      if (calme.matches) { dessiner(DEPART); return; }
+      if (!enCours && visible) { enCours = true; requestAnimationFrame(boucle); }
+    };
+    // Pause quand le globe sort de l'écran (économise la batterie)
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) demarrer(); }).observe(boite);
+
+    fetch(boite.dataset.terre!)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((donnees) => { terre = carteDesTerres(donnees); boite.classList.add('pret'); D = 0; if (calme.matches) dessiner(DEPART); })
+      .catch(() => { /* pas de carte : le globe en fil de fer reste affiché */ });
+
+    demarrer();
+    calme.addEventListener('change', demarrer);
+    window.addEventListener('resize', () => { D = 0; if (calme.matches) dessiner(DEPART); });
+  });
+</script>

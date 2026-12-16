@@ -1,0 +1,195 @@
+---
+// Haut de l'accueil : nom pleine largeur (prénom creux, nom plein),
+// photo détourée au centre devant le nom, identité en bas à gauche,
+// fiche de disponibilité en bas à droite. Textes : data/accueil.yaml.
+import accueil from '../data/accueil.yaml';
+import coord from '../data/coordonnees.yaml';
+import { lien, fichierPublicExiste } from '../lib/outils';
+
+const h = accueil.hero;
+const photoDispo = fichierPublicExiste(h.photo);
+// Décor : affiché seulement si l'option est à true ET si le fichier existe.
+const antenne = h.decor?.antenne && fichierPublicExiste(h.decor.antenne_image);
+const commutateur = h.decor?.switch && fichierPublicExiste(h.decor.switch_image);
+const cvDispo = fichierPublicExiste(coord.cv);
+---
+<section class="hero" aria-labelledby="hero-nom">
+  {antenne && <img class="decor antenne" src={lien(h.decor.antenne_image)} alt="" aria-hidden="true" width="383" height="797" />}
+  {commutateur && <img class="decor switch" src={lien(h.decor.switch_image)} alt="" aria-hidden="true" />}
+  <h1 id="hero-nom" class="nom" aria-label={`${h.prenom} ${h.nom}`}>
+    <span class="prenom" aria-hidden="true">{h.prenom}</span>
+    <span class="famille" aria-hidden="true">{h.nom}</span>
+  </h1>
+
+  <div class="photo">
+    <div class="halo" aria-hidden="true"></div>
+    {photoDispo ? (
+      <img
+        src={lien(h.photo)}
+        srcset={h.photo_petite ? `${lien(h.photo_petite)} 480w, ${lien(h.photo)} 813w` : undefined}
+        sizes="(min-width: 64rem) 40rem, 80vw"
+        alt={h.photo_alt} width="813" height="985" fetchpriority="high" />
+    ) : (
+      <div class="photo-reservee" role="img" aria-label={h.photo_alt}>
+        <svg viewBox="0 0 200 260" aria-hidden="true">
+          <circle cx="100" cy="70" r="38" />
+          <path d="M20 260 C20 170 55 128 100 128 C145 128 180 170 180 260" />
+        </svg>
+        <span class="etiquette-mono">Photo à venir · moi-detoure.webp</span>
+      </div>
+    )}
+  </div>
+
+  <div class="bas">
+    <div class="identite">
+      <p class="etiquette-mono">{h.etiquette}</p>
+      <p class="titre-role">{h.titre}</p>
+      <p class="ligne">{h.ligne}</p>
+      {cvDispo && (
+        <a class="btn" href={lien(coord.cv)} download>{h.bouton_cv} <span aria-hidden="true">↓</span></a>
+      )}
+    </div>
+
+    <dl class="dispo" aria-label={h.fiche_titre}>
+      <div class="dispo-tete">
+        <dt class="etiquette-mono"><span class="point" aria-hidden="true"></span>{h.fiche_titre}</dt>
+      </div>
+      {h.fiche.map((l: { libelle: string; valeur: string; note?: string }) => (
+        <div>
+          <dt class="etiquette-mono">{l.libelle}</dt>
+          <dd>{l.valeur}{l.note && <span class="note">{l.note}</span>}</dd>
+        </div>
+      ))}
+      <div>
+        <dt class="etiquette-mono">{h.liens_libelle}</dt>
+        <dd class="icones">
+          <a href={coord.linkedin} target="_blank" rel="me noopener" aria-label="LinkedIn (nouvel onglet)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9.75h4V21H3zM9.5 9.75h3.8v1.6h.06c.53-1 1.83-2.05 3.77-2.05 4.03 0 4.77 2.65 4.77 6.1V21h-4v-5c0-1.2-.02-2.73-1.66-2.73-1.67 0-1.93 1.3-1.93 2.64V21h-4z"/></svg>
+          </a>
+          {coord.github && (
+            <a href={coord.github} target="_blank" rel="me noopener" aria-label="GitHub (nouvel onglet)">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+            </a>
+          )}
+          <a href={`mailto:${coord.email}`} aria-label={`E-mail : ${coord.email}`}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="trait"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 6.5 8.5 6.5 8.5-6.5"/></svg>
+          </a>
+        </dd>
+      </div>
+    </dl>
+  </div>
+</section>
+
+<style>
+  .hero {
+    --hauteur: calc(100svh - var(--hauteur-nav) - 1px); /* 1px = filet de l'en-tête */
+    position: relative; isolation: isolate; overflow: hidden; min-height: var(--hauteur);
+    padding: clamp(0.75rem, 3vh, 3rem) 1.25rem 0.75rem;
+    background: radial-gradient(120% 80% at 50% 100%, #111 0%, #000 60%);
+  }
+
+  /* --- Nom --- */
+  .nom {
+    margin: 0; padding-top: 0.14em; position: relative; z-index: 1;
+    font-family: var(--police-titre); font-weight: 800; font-style: italic;
+    text-transform: uppercase; letter-spacing: -0.035em; line-height: 0.82;
+    font-size: 20vw; color: #f0ede6;
+  }
+  .nom span { display: block; }
+  /* Contour : le trait est peint d'abord, puis un remplissage noir par-dessus
+     masque les traits internes des glyphes (sinon on voit leurs chevauchements). */
+  .prenom { color: #000; -webkit-text-stroke: 3px #cfcfcf; paint-order: stroke fill; }
+  .famille { color: #f0ede6; }
+
+  /* --- Décor : images très discrètes derrière le nom --- */
+  .decor { position: absolute; z-index: 0; pointer-events: none; mix-blend-mode: lighten; filter: grayscale(1); }
+  .antenne {
+    right: -1.5rem; top: 6.5rem; height: 15rem; width: auto; opacity: 0.3;
+    -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 98%);
+            mask-image: linear-gradient(180deg, #000 55%, transparent 98%);
+  }
+  .switch { left: 0; top: 1rem; width: 30vw; opacity: 0.5; }
+
+  /* --- Photo --- */
+  .photo { position: relative; z-index: 2; display: grid; justify-items: center; margin-top: -6vw; }
+  .photo img, .photo-reservee { position: relative; width: auto; height: clamp(8rem, 100svh - 39.5rem, 24rem); filter: grayscale(1) contrast(1.05); }
+  /* Survol (ordinateur seulement) : le contour de la silhouette s'illumine en vert.
+     drop-shadow suit les bords du PNG détouré, pas le rectangle de l'image. */
+  .photo img { filter: grayscale(1) contrast(1.05) drop-shadow(0 0 0 transparent) drop-shadow(0 0 0 transparent); }
+  @media (hover: hover) and (pointer: fine) {
+    .photo img:hover {
+      filter: grayscale(1) contrast(1.05) drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 14px rgb(220 243 62 / 0.55));
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .photo img { transition: filter 0.3s ease; }
+    }
+  }
+  .halo {
+    position: absolute; inset: 10% -10% 0; z-index: -1;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.09), transparent 75%);
+  }
+  .photo-reservee { aspect-ratio: 4 / 5; display: grid; place-items: end center; border: 1px dashed #3a3a3a; border-bottom: 0; border-radius: 50% 50% 0 0 / 30% 30% 0 0; }
+  .photo-reservee svg { width: 80%; fill: #151515; stroke: #333; stroke-width: 1; }
+  .photo-reservee span { position: absolute; top: 50%; left: 0; right: 0; text-align: center; color: var(--texte-3); font-size: 0.65rem; }
+
+  /* --- Bas : identité et fiche --- */
+  .bas { position: relative; z-index: 3; display: grid; gap: var(--esp-3); margin-top: var(--esp-3); pointer-events: none; }
+  .bas > * { pointer-events: auto; } /* la zone vide du bas laisse passer le survol vers la photo */
+  .identite p { margin: 0; }
+  .titre-role {
+    margin-top: 0.6rem !important; color: var(--blanc);
+    font-size: clamp(1.35rem, 2.6vw, 2.4rem); font-weight: 700; line-height: 1.1; letter-spacing: -0.02em;
+  }
+  .ligne { margin: 0.3rem 0 0.8rem !important; color: var(--texte-2); font-weight: 300; font-size: 1.05rem; }
+
+  .dispo { margin: 0; width: 100%; max-width: 24rem; border-top: 1px solid var(--filet); }
+  .dispo > div { display: flex; justify-content: space-between; align-items: center; gap: var(--esp-3); padding-block: 0.4rem; border-bottom: 1px solid var(--filet); }
+  /* Mobile : fiche en deux colonnes (étiquette au-dessus de la valeur) pour tenir sur un écran */
+  @media (max-width: 63.99rem) {
+    .dispo { display: grid; grid-template-columns: 1fr 1fr; max-width: none; column-gap: var(--esp-4); }
+    .dispo > .dispo-tete { grid-column: 1 / -1; }
+    .dispo > div:not(.dispo-tete) { flex-direction: column; align-items: flex-start; gap: 0.15rem; }
+    .dispo dd { text-align: left; }
+  }
+  .dispo dt { display: inline-flex; align-items: center; gap: 0.6rem; }
+  .dispo-tete dt { color: var(--blanc); }
+  .dispo dd { margin: 0; color: var(--texte); font-size: 0.95rem; font-weight: 400; text-align: right; }
+  @media (min-width: 64rem) { .dispo > div:has(.note) { align-items: baseline; } }
+  @media (max-width: 63.99rem) { .dispo > div > dd { text-align: left; } .dispo > div:not(.dispo-tete) { justify-content: flex-start; } }
+  .dispo .note { display: block; margin-top: 0.15rem; color: var(--texte-2); font-size: 0.75rem; font-weight: 300; line-height: 1.3; }
+  .icones { display: flex; gap: 0.9rem; }
+  .icones a { display: grid; place-items: center; width: 1.6rem; height: 1.6rem; color: var(--texte-2); transition: color 200ms; }
+  .icones a:hover { color: var(--accent); }
+  .icones svg { width: 1.15rem; height: 1.15rem; fill: currentColor; }
+  .icones svg.trait { fill: none; stroke: currentColor; stroke-width: 1.6; }
+
+  /* --- Ordinateur : un seul écran --- */
+  @media (min-width: 64rem) {
+    .hero { display: flex; flex-direction: column; padding-inline: clamp(1.5rem, 3vw, 3rem); }
+    .nom { font-size: 13.6vw; white-space: nowrap; text-align: center; }
+    .nom span { display: inline; }
+    .prenom { -webkit-text-stroke-width: 4px; margin-right: 0.08em; }
+    .photo { position: absolute; left: 50%; bottom: 0; transform: translateX(-50%); margin: 0; height: 80%; align-items: end; }
+    .photo img, .photo-reservee { width: auto; height: 100%; max-height: 46rem; }
+    .dispo > div { padding-block: 0.65rem; }
+    .ligne { margin: 0.6rem 0 1.4rem !important; }
+    .bas { gap: var(--esp-5); }
+    .antenne { right: 4%; top: 12%; height: 88%; opacity: 0.4; }
+    .switch { left: 1.5%; top: 6%; width: 16vw; }
+    .halo { inset: 15% -25% 0; }
+    .bas {
+      margin-top: auto; padding-bottom: clamp(1rem, 4vh, 3rem);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: end;
+    }
+    .identite { max-width: 26rem; }
+    .dispo { justify-self: end; max-width: 21rem; }
+  }
+
+  /* --- Apparition --- */
+  @media (prefers-reduced-motion: no-preference) {
+    .nom, .photo, .bas { animation: entree 900ms ease both; }
+    .photo { animation-delay: 150ms; }
+    .bas { animation-delay: 300ms; }
+    @keyframes entree { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
+  }
+</style>

@@ -1,0 +1,14 @@
+# Page 8 — Contact (les coordonnées sont dans coordonnees.yaml)
+titre: Contact
+accroche: "**Un stage, une alternance, une question ? Écrivez-moi.**"
+texte: Je réponds rapidement et je suis disponible pour un échange en visio ou sur place.
+libelles:
+  email: E-mail
+  email_perso: E-mail personnel
+  linkedin: LinkedIn
+  github: GitHub
+  telephone: Téléphone
+  localisation: Localisation
+bouton_cv: Télécharger mon CV (PDF)
+# Lien vers le formulaire de la page Homelab
+proposer: Proposer un projet

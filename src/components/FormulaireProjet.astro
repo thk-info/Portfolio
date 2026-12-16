@@ -1,0 +1,97 @@
+---
+// Formulaire « Proposer un projet » (page Homelab). Le site est statique : c'est FormSubmit
+// (formsubmit.co) qui transmet le message par e-mail. Réglages : pages.yaml → homelab.formulaire.
+import pages from '../data/pages.yaml';
+import coord from '../data/coordonnees.yaml';
+
+const f = pages.homelab.formulaire;
+const cible = f.destinataire || coord.email;
+---
+<div class="proposer">
+  <h2 id="proposer" class="titre">{f.titre}</h2>
+  <p class="intro">{f.intro}</p>
+  <form
+    action={`https://formsubmit.co/${cible}`} method="post"
+    data-ajax={`https://formsubmit.co/ajax/${cible}`} data-email={coord.email}
+    data-envoi={f.envoi} data-succes={f.succes} data-echec={f.echec}
+  >
+    <input type="hidden" name="_subject" value={f.objet} />
+    <input type="hidden" name="_template" value="table" />
+    {/* Piège à robots : champ invisible, les messages où il est rempli sont ignorés */}
+    <input type="text" name="_honey" class="piege" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <div class="duo">
+      <label>{f.champs.nom}<input type="text" name="nom" autocomplete="name" maxlength="80" required /></label>
+      <label>{f.champs.email}<input type="email" name="email" autocomplete="email" maxlength="120" required /></label>
+    </div>
+    <label>{f.champs.type}
+      <select name="type">{f.types.map((t: string) => <option>{t}</option>)}</select>
+    </label>
+    <label>{f.champs.projet}<textarea name="projet" rows="6" maxlength="3000" required placeholder={f.exemple}></textarea></label>
+    <div class="actions"><button type="submit" class="btn btn-clair">{f.bouton}</button></div>
+    <p class="etat" role="status"></p>
+    <p class="aide">{f.aide}</p>
+  </form>
+</div>
+
+<style>
+  .titre { margin-bottom: var(--esp-3); }
+  .intro { max-width: 34rem; color: var(--texte); font-weight: 300; line-height: 1.65; }
+  form { display: grid; gap: var(--esp-4); margin-top: var(--esp-4); }
+  .duo { display: grid; gap: var(--esp-4); }
+  @media (min-width: 40rem) { .duo { grid-template-columns: 1fr 1fr; } }
+  label { display: grid; gap: 0.5rem; font-family: var(--police-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.12em; color: var(--texte-2); }
+  input, select, textarea {
+    width: 100%; padding: 0.8rem 0.9rem; color: var(--blanc); background: var(--noir);
+    border: 1px solid var(--texte-3); border-radius: var(--rayon-bouton); font: 400 1rem/1.5 var(--police-texte); letter-spacing: 0; text-transform: none;
+  }
+  textarea { resize: vertical; min-height: 8rem; }
+  ::placeholder { color: var(--texte-2); opacity: 1; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-4); }
+  button { cursor: pointer; font-family: inherit; }
+  .btn[disabled] { opacity: 0.6; cursor: wait; }
+  .aide, .etat { margin: 0; color: var(--texte-2); font-size: 0.9rem; }
+  .etat:empty { display: none; }
+  .etat { color: var(--blanc); font-size: 1rem; }
+  .etat.ok { color: var(--accent); }
+  .piege { position: absolute; left: -9999px; }
+</style>
+
+<script>
+  // Envoi sans quitter la page. Sans JavaScript, le formulaire part quand même (page de FormSubmit).
+  document.querySelectorAll<HTMLFormElement>('form[data-ajax]').forEach((form) => {
+    const etat = form.querySelector<HTMLElement>('.etat')!;
+    const bouton = form.querySelector<HTMLButtonElement>('button')!;
+    const { ajax, email, envoi, succes, echec } = form.dataset as Record<string, string>;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const donnees = Object.fromEntries(new FormData(form)) as Record<string, string>;
+      donnees._subject = `${donnees._subject} : ${donnees.type}`;
+      donnees._url = window.location.href; // adresse complète, demandée par FormSubmit
+      bouton.disabled = true;
+      etat.className = 'etat';
+      etat.textContent = envoi;
+      try {
+        const rep = await fetch(ajax, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(donnees),
+          signal: AbortSignal.timeout(90000), // FormSubmit met parfois près d’une minute à répondre
+        });
+        const json = await rep.json();
+        if (!rep.ok || String(json.success) !== 'true') throw new Error(json.message);
+        form.reset();
+        etat.classList.add('ok');
+        etat.textContent = succes;
+      } catch (erreur) {
+        console.warn('FormSubmit :', erreur);
+        // Le texte saisi reste en place, et l'adresse est proposée en secours.
+        etat.textContent = `${echec} ${email}.`;
+        // En local seulement : la vraie réponse du service, pour l'activation et le dépannage
+        if (import.meta.env.DEV) etat.textContent += ` [Réponse de FormSubmit : ${(erreur as Error).message}]`;
+      } finally {
+        bouton.disabled = false;
+      }
+    });
+  });
+</script>

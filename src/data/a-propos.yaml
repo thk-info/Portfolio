@@ -1,0 +1,67 @@
+# Page 2 — À propos : la personne (le parcours et les compétences ont leurs pages).
+# Sources : magazine PPP (pages 3 à 6 et 14), test 16Personalities (septembre 2026).
+titre: À propos
+
+# Photo : nom d'un fichier de src/assets/photos/ (vide = emplacement « Photo à venir »).
+photo: avatar.webp
+photo_alt: Avatar 3D de Himad Touré, souriant, des lunettes transparentes, en sweat à capuche bleu nuit, la main levée pour saluer.
+photo_reservee: Photo à venir
+
+# --- A. Qui je suis ---
+qui_suis_je_titre: Qui je suis
+# Texte de Himad, repris mot pour mot de ressource/À propos de moi.txt (la phrase en gras est mise en valeur).
+qui_suis_je:
+  - "Je m'appelle Himad Touré. Je suis quelqu'un de curieux, qui aime apprendre, découvrir et comprendre le monde qui m'entoure. J'aime explorer différents domaines, relever de nouveaux défis et développer de nouvelles compétences."
+  - "L'informatique et la cybersécurité occupent une place importante dans mon parcours, mais elles ne définissent pas à elles seules mes centres d'intérêt."
+  - "J'aime particulièrement le dessin. Je prends plaisir à reproduire différentes formes, à imaginer des compositions et, actuellement, **à m'entraîner notamment au dessin de portraits**. C'est une activité qui me permet de développer ma créativité et ma patience."
+  - "J'apprécie également beaucoup les animaux et le contact avec la nature. Les promenades en plein air sont pour moi une occasion de profiter des paysages, de découvrir de nouveaux endroits et de prendre du recul."
+  - "Un autre de mes projets est de voyager davantage. J'aimerais visiter différents pays, découvrir leurs cultures, leurs paysages et rencontrer des personnes aux parcours différents. Je vois les voyages comme une belle occasion d'apprendre et d'élargir ma vision du monde."
+  - "À travers mes études comme dans ma vie personnelle, j'ai envie de continuer à apprendre, d'explorer de nouvelles possibilités et de construire un parcours qui me ressemble."
+phrase: « Jamais 2 sans 3, si possible faire 3 en 1. »
+valeurs_titre: Mes valeurs
+valeurs:
+  - { nom: Indépendance, detail: Être libre de mes choix }
+  - { nom: Savoir, detail: Pas de pouvoir sans savoir }
+  - { nom: Réussite, detail: Aller au bout de mes objectifs }
+  - { nom: Aide aux autres, detail: Partager ce que je sais }
+
+# --- B. Ma personnalité (test 16Personalities, septembre 2026) ---
+personnalite:
+  titre: Ma personnalité
+  type: ENTJ-A
+  type_nom: Commandant
+  role: Analyste
+  source: Test 16Personalities, septembre 2026
+  traits_titre: Traits
+  # pourcentage du côté « gauche » de chaque échelle
+  traits:
+    - { gauche: Extraverti, droite: Introverti, valeur: 57 }
+    - { gauche: Intuitif, droite: Observateur, valeur: 59 }
+    - { gauche: Rationnel, droite: Sensible, valeur: 68 }
+    - { gauche: Organisé, droite: Explorateur, valeur: 51 }
+    - { gauche: Sûr de soi, droite: Agité, valeur: 58 }
+  forces_titre: Points forts
+  forces:
+    - { nom: Détermination, valeur: 90 }
+    - { nom: Perfectionnisme, valeur: 82 }
+    - { nom: Désir de diriger, valeur: 80 }
+    - { nom: Résilience, valeur: 78 }
+    - { nom: Motivation, valeur: 72 }
+  riasec_titre: Profil RIASEC
+  riasec: [{ lettre: R, nom: Réaliste }, { lettre: S, nom: Social }, { lettre: C, nom: Conventionnel }]
+
+# --- C. Mes dessins (galerie masquée tant que src/assets/dessins/ est vide) ---
+dessins_titre: Mes dessins
+dessins_texte: Le dessin est mon passe-temps préféré.
+
+# --- D. Ce que je peux apporter à une entreprise ---
+apport_titre: Ce que je peux apporter à une entreprise
+apport_intro: Chaque point renvoie au projet où je l'ai fait.
+apport:
+  - { texte: Configurer un réseau, detail: "VLANs, VLSM, routage, NAT/PAT, ACL, SSH", preuve: Infrastructure m+, lien: /projets/infrastructure-multi-sites-m-plus }
+  - { texte: Mettre en place des services Linux, detail: "DHCP, DNS, NTP, FTP", preuve: Infrastructure m+, lien: /projets/infrastructure-multi-sites-m-plus }
+  - { texte: Rédiger une documentation technique claire et complète, detail: "72 pages", preuve: Infrastructure m+, lien: /projets/infrastructure-multi-sites-m-plus }
+  - { texte: Analyser un signal et un protocole radio, detail: "OOK 433,92 MHz, trame EV1527", preuve: Radio 433 MHz, lien: /projets/radio-433mhz-reverse-engineering }
+  - { texte: Développer une application web sécurisée, detail: "Flask, PostgreSQL, CSRF, rôles", preuve: CheckCI, lien: /projets/checkci }
+  - { texte: "Superviser un réseau, assurer le support et la maintenance", detail: "Zabbix, Grafana, support utilisateurs", preuve: Stage ARTCI, lien: /parcours/stage-artci }
+apport_lien: Voir mes projets

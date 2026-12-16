@@ -1,0 +1,72 @@
+# Page 4 — Compétences
+titre: Compétences
+introduction: Chaque compétence est reliée au projet où je l'ai mise en pratique.
+
+# Mise en page : « editorial » (sections alternées, image à côté) ou « bandeau » (image en bandeau, lignes dessous).
+disposition: editorial
+
+# Un domaine = une section.
+#   image  : chemin dans src/assets/ (facultatif)
+#   lignes : une compétence par ligne ; « lien » = nom du fichier projet (sans .md).
+#            Si le projet n'est pas publié (brouillon), son nom s'affiche sans lien.
+domaines:
+  - nom: Administrer
+    suite: les réseaux
+    phrase: "Concevoir un réseau, le découper et le configurer, du plan d'adressage aux règles de filtrage."
+    niveau: Pratiqué
+    image: competences/reseau-switch.webp
+    image_alt: Ports d'un switch réseau avec des câbles Ethernet jaunes branchés.
+    lignes:
+      - { texte: "VLANs, VLSM, routage inter-VLAN", preuve: Infrastructure m+, lien: infrastructure-multi-sites-m-plus }
+      - { texte: "NAT/PAT, ACL, SSH", preuve: Infrastructure m+, lien: infrastructure-multi-sites-m-plus }
+      - { texte: "Services Linux : DHCP, DNS, NTP, FTP", preuve: Infrastructure m+, lien: infrastructure-multi-sites-m-plus }
+      - { texte: "VPN WireGuard et OpenVPN, Active Directory", preuve: Réseau sécurisé multi-sites, lien: reseau-securise-multi-sites }
+  - nom: Connecter
+    suite: transmissions et radio
+    phrase: "Capter un signal radio, le comprendre, puis le reproduire."
+    niveau: Pratiqué
+    image: competences/telecom-antenne-ville.webp
+    image_alt: Antenne de télécommunication au-dessus d'une ville la nuit.
+    lignes:
+      - { texte: "Radio logicielle : ADALM Pluto, GNU Radio", preuve: Radio 433 MHz, lien: radio-433mhz-reverse-engineering }
+      - { texte: "Modulation ASK/OOK, décodage d'une trame", preuve: Radio 433 MHz, lien: radio-433mhz-reverse-engineering }
+      - { texte: "Analyse de spectre", preuve: Radio 433 MHz, lien: radio-433mhz-reverse-engineering }
+      - { texte: "Mesure et caractérisation d'un signal", preuve: Projet de mesure de signal }
+  - nom: Programmer
+    suite: autour des réseaux
+    phrase: "Écrire les outils dont j'ai besoin, d'un décodeur radio à une application web."
+    niveau: Pratiqué
+    lignes:
+      - { texte: "Python : décodeur de trame radio", preuve: Radio 433 MHz, lien: radio-433mhz-reverse-engineering }
+      - { texte: "Flask, SQLAlchemy, PostgreSQL", preuve: CheckCI, lien: checkci }
+      - { texte: "JavaScript, Bootstrap, Chart.js, OCR (Tesseract.js)", preuve: CheckCI, lien: checkci }
+      - { texte: "HTML/CSS : page web responsive", preuve: Projet de page web }
+      - { texte: "Traitement de données", preuve: Projet open data }
+  - nom: Sécuriser
+    suite: les systèmes
+    phrase: "Protéger ce que je construis, et apprendre à évaluer la sécurité d'un système."
+    niveau: En apprentissage
+    image: homelab/homelab-terminal.webp
+    image_alt: Mains gantées sur un clavier, devant un écran qui affiche un terminal.
+    lignes:
+      - { texte: "Sécurité d'une application web : rôles, CSRF, mots de passe hachés", preuve: CheckCI, lien: checkci }
+      - { texte: "Filtrage par ACL", preuve: Infrastructure m+, lien: infrastructure-multi-sites-m-plus }
+      - { texte: "Pare-feu OpenWrt et OPNsense, DMZ, bastion", preuve: Réseau sécurisé multi-sites, lien: reseau-securise-multi-sites }
+      - { texte: "Cartographie, recherche de vulnérabilités, Cyber Kill Chain", preuve: Audit de sécurité, lien: audit-securite-pentest }
+      - { texte: "Hygiène informatique, ANSSI, RGPD", preuve: Charte informatique }
+
+outils_titre: Outils
+outils:
+  - { categorie: Réseau, liste: "Cisco IOS, Cisco CML, GNS3, Wireshark, Nmap" }
+  - { categorie: Systèmes, liste: "Linux (Debian, Ubuntu, Alpine), Windows Server, Active Directory" }
+  - { categorie: Services, liste: "Kea (DHCP), Bind9 (DNS), Chrony (NTP), vsftpd et SFTP, TFTP, serveur web" }
+  - { categorie: Supervision, liste: "Zabbix, Grafana" }
+  - { categorie: Radio, liste: "ADALM Pluto, GNU Radio, pyadi-iio" }
+  - { categorie: Développement, liste: "Python, Bash, PowerShell, Flask, SQLAlchemy, PostgreSQL, Bootstrap, Tesseract.js, HTML/CSS" }
+  - { categorie: Virtualisation, liste: VMware }
+
+savoir_etre_titre: Savoir-être
+savoir_etre: "Travail en équipe (projet open data, SAÉ en groupe), autonomie, rédaction de documentation technique, gestion du temps (agenda numérique, méthode Eisenhower)."
+
+langues_titre: Langues
+langues: "Français (langue maternelle **\\[à vérifier\\]**), anglais **\\[niveau à préciser\\]**."

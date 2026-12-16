@@ -1,0 +1,194 @@
+---
+// Mise en page commune d'une page détaillée (projet ou stage), en parties numérotées :
+// 01 « en un regard » (photo + fiche) · le texte Markdown (slot) · galerie · ressources.
+// Une partie vide n'est pas affichée et la numérotation se recale seule.
+import { Image } from 'astro:assets';
+
+interface Ressource { texte: string; url: string; github?: boolean; interne?: boolean }
+interface Props {
+  titre: string;
+  type: string;
+  chapo?: string;
+  retour: { texte: string; href: string };
+  titreRegard: string;
+  titreRessources: string;
+  titreGalerie?: string;
+  photo?: any;
+  photoAlt?: string;
+  photoReservee?: string;      // texte de l'emplacement réservé quand la photo manque
+  fiche: [string, string][];
+  outils?: string[];
+  galerie?: { src: any; alt: string; legende: string }[];
+  ressources?: Ressource[];
+}
+const {
+  titre, type, chapo, retour, titreRegard, titreRessources, titreGalerie = 'Captures',
+  photo, photoAlt, photoReservee, fiche, outils = [], galerie = [], ressources = [],
+} = Astro.props;
+---
+<article class="page-projet">
+    <header class="conteneur tete">
+      <a class="retour etiquette-mono" href={retour.href}>← {retour.texte}</a>
+      <p class="etiquette-mono">{type}</p>
+      <h1 class="titre-page">{titre}</h1>
+      {chapo && <p class="chapo">{chapo}</p>}
+    </header>
+
+    <section class="conteneur partie regard" aria-labelledby="partie-regard">
+      <h2 id="partie-regard" class="partie-titre">{titreRegard}</h2>
+      <div class:list={['regard-grille', { 'sans-photo': !photo && !photoReservee }]}>
+        {photo && (
+          <div class="regard-visuel">
+            <Image src={photo} alt={photoAlt ?? ''} widths={[640, 1000, 1268]} sizes="(min-width: 64rem) 48rem, 100vw" />
+          </div>
+        )}
+        {!photo && photoReservee && (
+          <div class="regard-visuel photo-reservee" role="img" aria-label={photoReservee}>
+            <span class="etiquette-mono">{photoReservee}</span>
+          </div>
+        )}
+        <div class="regard-fiche">
+          <dl class="fiche-tech">
+            {fiche.map(([k, v]) => <div><dt class="etiquette-mono">{k}</dt><dd>{v}</dd></div>)}
+          </dl>
+          {outils.length > 0 && (
+            <ul class="outils" aria-label="Outils">
+              {outils.map((o: string) => <li>{o}</li>)}
+            </ul>
+          )}
+        </div>
+      </div>
+    </section>
+
+    <div class="conteneur prose-projet">
+      <slot />
+    </div>
+
+    {galerie.length > 0 && (
+      <section class="conteneur partie" aria-labelledby="partie-galerie">
+        <h2 id="partie-galerie" class="partie-titre">{titreGalerie}</h2>
+        <div class="galerie">
+          {galerie.map((g) => (
+            <figure>
+              <div class="ecran">
+                <span class="ecran-barre" aria-hidden="true"><i></i><i></i><i></i></span>
+                <Image src={g.src} alt={g.alt} widths={[640, 1000, 1600]} sizes="(min-width: 64rem) 36rem, 100vw" loading="lazy" />
+              </div>
+              <figcaption class="etiquette-mono">{g.legende}</figcaption>
+            </figure>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {ressources.length > 0 && (
+      <section class="conteneur partie" aria-labelledby="partie-ressources">
+        <h2 id="partie-ressources" class="partie-titre">{titreRessources}</h2>
+        <ul class="ressources">
+          {ressources.map((r) => (
+            <li>
+              <a href={r.url} {...(r.interne ? {} : { target: '_blank', rel: 'noopener' })}>
+                {r.github && (
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.88-1.37-3.88-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5z"/></svg>
+                )}
+                <span>{r.texte}</span>
+                {!r.interne && <span class="url">{r.url.replace(/^https?:\/\//, '')}</span>}
+                <span aria-hidden="true" class="fleche">{r.interne ? '→' : '↗'}</span>
+                {!r.interne && <span class="sr-only"> (nouvel onglet)</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
+  </article>
+
+<style>
+  .page-projet { counter-reset: partie; padding-bottom: var(--esp-6); }
+
+  .tete { padding-block: var(--esp-5) var(--esp-5); }
+  .retour { display: inline-block; margin-bottom: var(--esp-5); text-decoration: none; }
+  .retour:hover { color: var(--accent); }
+  .titre-page {
+    margin: 0.6rem 0 1.25rem; max-width: 22ch; color: var(--blanc);
+    font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.98;
+    font-size: clamp(2.1rem, 5.5vw, 4.5rem);
+  }
+  .chapo { max-width: 40rem; color: var(--texte); font-weight: 300; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.6; }
+
+  /* Titres de partie numérotés (template et Markdown partagent le compteur) */
+  .partie { padding-block: var(--esp-5); }
+  .partie-titre, .prose-projet :global(h2) {
+    counter-increment: partie;
+    margin: 0 0 var(--esp-5); padding-top: var(--esp-4); border-top: 1px solid var(--filet);
+    color: var(--blanc); font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1.05;
+    font-size: clamp(1.5rem, 3vw, 2.3rem);
+  }
+  .partie-titre::before, .prose-projet :global(h2::before) {
+    content: counter(partie, decimal-leading-zero);
+    display: block; margin-bottom: 0.6rem;
+    font-family: var(--police-mono); font-style: normal; font-weight: 400; font-size: 0.8rem; letter-spacing: 0.14em; color: var(--accent);
+  }
+
+  /* 01 : visuel + fiche */
+  .regard-grille { display: grid; gap: var(--esp-5); align-items: center; }
+  .regard-visuel :global(img) { width: 100%; height: auto; display: block; }
+  .fiche-tech { margin: 0; border-top: 1px solid var(--filet); }
+  .fiche-tech > div { display: flex; justify-content: space-between; gap: var(--esp-3); padding-block: 0.75rem; border-bottom: 1px solid var(--filet); }
+  .fiche-tech dd { margin: 0; text-align: right; color: var(--texte); font-size: 0.95rem; }
+  .outils { list-style: none; padding: 0; margin: var(--esp-4) 0 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .outils li { margin: 0; padding: 0.25rem 0.7rem; border: 1px solid var(--filet); border-radius: var(--rayon-bouton); font-family: var(--police-mono); font-size: 0.78rem; color: var(--texte-2); }
+  @media (min-width: 64rem) {
+    .regard-grille { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: clamp(3rem, 5vw, 5rem); }
+    .sans-photo { grid-template-columns: minmax(0, 32rem); }
+  }
+
+  /* 02 à 05 : texte du fichier Markdown */
+  .prose-projet { padding-block: var(--esp-3); }
+  .prose-projet :global(h2) { margin-top: var(--esp-6); }
+  .prose-projet :global(h3) {
+    margin: var(--esp-5) 0 var(--esp-3);
+    font-family: var(--police-mono); font-weight: 400; font-size: 0.8rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--texte-2);
+  }
+  .prose-projet :global(:is(p, ul, ol)) { max-width: 46rem; font-weight: 300; font-size: clamp(1.05rem, 1.2vw, 1.125rem); line-height: 1.7; color: var(--texte); }
+  .prose-projet :global(li) { margin-bottom: 0.6rem; }
+  .prose-projet :global(li::marker) { color: var(--accent); }
+  .prose-projet :global(strong) { color: var(--blanc); font-weight: 600; }
+  .prose-projet :global(em) { color: var(--blanc); font-style: normal; font-weight: 500; }
+  /* Schémas à fond blanc : cadre clair, sans filtre */
+  .prose-projet :global(p:has(> img)) { max-width: none; margin: 0 0 var(--esp-4); }
+  .prose-projet :global(img) {
+    width: 100%; height: auto; background: #f4f4f2; padding: clamp(0.75rem, 2vw, 1.5rem);
+    border: 1px solid #d8d8d4; border-radius: var(--rayon-bouton);
+  }
+
+  /* Photo à venir (emplacement réservé) */
+  .photo-reservee {
+    aspect-ratio: 3 / 2; display: grid; place-items: center; padding: var(--esp-4); text-align: center;
+    border: 1px dashed #3a3a3a; border-radius: var(--rayon);
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.04), transparent);
+  }
+  .photo-reservee span { color: var(--texte-3); max-width: 24rem; }
+
+  /* Galerie de captures */
+  .galerie { display: grid; gap: var(--esp-4); }
+  @media (min-width: 64rem) { .galerie { grid-template-columns: 1fr 1fr; } }
+  .galerie figure { margin: 0; }
+  /* Cadre d'écran sobre : bordure fine, coins arrondis, petite barre de fenêtre */
+  .ecran { border: 1px solid #3a3a3a; border-radius: 10px; overflow: hidden; background: var(--noir-2); }
+  .ecran-barre { display: flex; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--filet); }
+  .ecran-barre i { width: 8px; height: 8px; border-radius: 50%; background: #3a3a3a; }
+  .galerie :global(img) { display: block; width: 100%; height: auto; }
+  .galerie figcaption { margin-top: 0.6rem; }
+
+  /* 06 : ressources */
+  .ressources { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--filet); max-width: 46rem; }
+  .ressources li { margin: 0; border-bottom: 1px solid var(--filet); }
+  .ressources a { display: flex; align-items: center; gap: 0.9rem; padding-block: 1rem; color: var(--blanc); text-decoration: none; font-weight: 500; }
+  .ressources svg { width: 1.25rem; height: 1.25rem; fill: currentColor; flex: none; }
+  .ressources .url { margin-left: auto; font-family: var(--police-mono); font-size: 0.75rem; color: var(--texte-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .ressources .fleche { margin-left: auto; color: var(--texte-2); }
+  .ressources .url + .fleche { margin-left: 0; }
+  .ressources a:hover, .ressources a:hover .fleche { color: var(--accent); }
+  @media (max-width: 40rem) { .ressources .url { display: none; } }
+</style>

@@ -1,0 +1,94 @@
+---
+// Page Homelab : bandeau photo (titre posé dans la zone vide de l'image),
+// puis les entrées publiées, ou « Bientôt » tant qu'il n'y en a aucune.
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import CarteProjet from '../../components/CarteProjet.astro';
+import FormulaireProjet from '../../components/FormulaireProjet.astro';
+import pages from '../../data/pages.yaml';
+import { homelabPublie } from '../../lib/contenus';
+
+const p = pages.homelab;
+const entrees = await homelabPublie();
+const images = import.meta.glob<{ default: ImageMetadata }>('../../assets/homelab/*.{jpg,jpeg,png,webp}');
+const charge = p.bandeau ? images[`../../assets/homelab/${p.bandeau}`] : undefined;
+const bandeau = charge ? (await charge()).default : undefined;
+const materiel = await Promise.all((p.materiel ?? []).map(async (m: any) => {
+  const c = m.photo ? images[`../../assets/homelab/${m.photo}`] : undefined;
+  return { ...m, image: c ? (await c()).default : undefined };
+}));
+---
+<Base titre={p.titre}>
+  <header class="conteneur tete">
+    {bandeau && <Image src={bandeau} alt={p.bandeau_alt ?? ''} widths={[640, 1000, 1367]} sizes="(min-width: 72rem) 72rem, 100vw" loading="eager" />}
+    <h1 class="grand-titre">{p.titre}</h1>
+  </header>
+
+  {materiel.length > 0 && (
+    <section class="section machines" aria-labelledby="machines-titre">
+      <div class="conteneur">
+        <h2 id="machines-titre" class="titre">{p.materiel_titre}</h2>
+        <ul class="liste">
+          {materiel.map((m: any) => (
+            <li class="apparition">
+              {m.image
+                ? <div class="machine"><Image src={m.image} alt={`${m.nom}, vu de face et de l'arrière`} widths={[400, 800]} sizes="(min-width: 48rem) 22rem, 90vw" loading="lazy" /></div>
+                : <div class="reserve"><span class="etiquette-mono">{p.photo_reservee}</span></div>}
+              <p class="etiquette-mono role">{m.role}</p>
+              <h3>{m.nom}</h3>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  {(entrees.length > 0 || materiel.length === 0) && <section class="section fond-points bloc">
+    <div class="conteneur">
+      {entrees.length > 0 ? (
+        <div class="grille-cartes">
+          {entrees.map((e) => <CarteProjet projet={e} base="homelab" />)}
+        </div>
+      ) : (
+        <div class="bientot apparition">
+          <p class="etiquette-mono">homelab/</p>
+          <span class="bouton bouton-desactive" aria-disabled="true">{p.bientot}</span>
+        </div>
+      )}
+    </div>
+  </section>}
+
+  <section class="section fond-points" aria-labelledby="proposer">
+    <div class="conteneur formulaire apparition"><FormulaireProjet /></div>
+  </section>
+</Base>
+
+<style>
+  .tete { position: relative; padding-block: var(--esp-5) var(--esp-5); display: grid; gap: var(--esp-4); }
+  .tete :global(img) {
+    width: 100%; height: auto; display: block;
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent), linear-gradient(180deg, #000 80%, transparent);
+            mask-image: linear-gradient(90deg, transparent 0, #000 8%, #000 92%, transparent), linear-gradient(180deg, #000 80%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+  .tete .grand-titre { margin: 0; }
+  /* Grand écran : le titre se pose dans la zone vide en haut à droite de la photo */
+  @media (min-width: 56rem) {
+    .tete .grand-titre { position: absolute; top: calc(var(--esp-5) + 9%); right: clamp(1.5rem, 4vw, 3.5rem); }
+  }
+  .machines { border-top: 1px solid var(--filet); }
+  .liste { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--esp-5) var(--esp-4); }
+  @media (min-width: 48rem) { .liste { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .liste li { margin: 0; }
+  .machine, .reserve { aspect-ratio: 4 / 3; border-radius: var(--rayon); }
+  /* Halo gris clair : les machines sont noires, il les détache du fond */
+  .machine { padding: 8%; background: radial-gradient(ellipse 62% 62% at 50% 50%, rgb(255 255 255 / 0.3), rgb(255 255 255 / 0.07) 65%, transparent); }
+  .machine :global(img) { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .formulaire > :global(*) { max-width: 46rem; }
+  .reserve { display: grid; place-items: center; border: 1px dashed #3a3a3a; }
+  .role { margin: var(--esp-3) 0 0.35rem; color: var(--accent); }
+  .liste h3 { margin: 0; }
+  .bloc { min-height: 30vh; }
+  .bientot { max-width: 30rem; display: flex; flex-direction: column; gap: var(--esp-3); }
+  .bientot .bouton { justify-content: center; font-size: 1.1rem; }
+</style>

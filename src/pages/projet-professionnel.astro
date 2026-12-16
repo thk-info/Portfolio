@@ -1,0 +1,66 @@
+---
+import Base from '../layouts/Base.astro';
+import EnTetePage from '../components/EnTetePage.astro';
+import d from '../data/projet-professionnel.yaml';
+import { md } from '../lib/outils';
+---
+<Base titre={d.titre}>
+  <EnTetePage titre={d.titre}>
+    <p class="chapo" set:html={md(d.objectif)} />
+  </EnTetePage>
+
+  <section class="section fond-points">
+    <div class="conteneur">
+      <h2 class="titre">{d.etapes_titre}</h2>
+      <ol class="etapes">
+        {d.etapes.map((e: string, i: number) => (
+          <li class="apparition">
+            <span class="numero mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <p set:html={md(e)} />
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="conteneur grille-2">
+      <div class="carte recherche apparition">
+        <h2 class="h3">{d.recherche_titre}</h2>
+        <dl class="fiche">
+          {d.recherche.map((r: any) => <div><dt>{r.libelle}</dt><dd>{r.valeur}</dd></div>)}
+        </dl>
+      </div>
+      <div class="apparition">
+        <h2 class="titre">{d.pourquoi_titre}</h2>
+        <p>{d.pourquoi}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="conteneur">
+      <h2 class="titre">{d.valeurs_titre}</h2>
+      <div class="tableau-defile apparition">
+        <table>
+          <thead><tr>{d.valeurs_colonnes.map((c: string) => <th scope="col">{c}</th>)}</tr></thead>
+          <tbody>
+            {d.valeurs.map((v: string[]) => <tr><th scope="row">{v[0]}</th><td>{v[1]}</td></tr>)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .etapes { list-style: none; padding: 0; margin: 0; display: grid; gap: 0; }
+  .etapes li { display: grid; grid-template-columns: 3.5rem 1fr; gap: var(--esp-3); padding-block: var(--esp-4); border-bottom: 1px solid var(--filet); margin: 0; }
+  .etapes li:first-child { border-top: 1px solid var(--filet); }
+  .etapes p { margin: 0; max-width: var(--largeur-texte); font-weight: 300; }
+  .numero { color: var(--accent); font-size: 1.1rem; padding-top: 0.1rem; }
+  .recherche .fiche > div { grid-template-columns: 1fr; gap: var(--esp-1); }
+  .recherche .fiche > div:first-child { border-top: 0; }
+  .recherche .fiche > div:last-child { border-bottom: 0; }
+  tbody th { font-family: var(--police-texte); font-size: var(--taille-petit); text-transform: none; letter-spacing: 0; color: var(--blanc); font-weight: 500; }
+</style>

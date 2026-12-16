@@ -1,0 +1,182 @@
+---
+// Section sous le premier écran de l'accueil, de haut en bas :
+// 1. BIENVENUE en grand (« Bien » en blanc, « venue » en vert), accroche, texte et liens,
+//    avec la carte du monde lumineuse à droite (ou le globe, selon « visuel ») ;
+// 2. banderole inclinée en blanc cassé : projet en cours qui défile, ou chiffres (stages, projets) ;
+// 3. la citation en image, avec une légende. Textes et options : accueil.yaml → bienvenue.
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import accueil from '../data/accueil.yaml';
+import Globe from './Globe.astro';
+import CarteMonde from './CarteMonde.astro';
+import { lien } from '../lib/outils';
+
+const b = accueil.bienvenue;
+const m = b.en_ce_moment;
+
+// Nombres de la banderole : contenus publiés, sans les brouillons.
+const compte: Record<string, number> = {
+  stages: (await getCollection('stages', ({ data }) => !data.brouillon)).length,
+  projets: (await getCollection('projets', ({ data }) => !data.brouillon)).length,
+};
+const chiffres = b.chiffres
+  .filter((c: any) => c.afficher !== false)
+  .map((c: any) => {
+    const n = c.source === 'fixe' ? Number(c.valeur ?? 0) : compte[c.source] ?? 0;
+    return { nombre: String(n).padStart(2, '0'), libelle: n > 1 ? c.pluriel : c.libelle };
+  });
+
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/accueil/*.{png,jpg,webp}', { eager: true });
+const citation = images[`../assets/accueil/${b.citation_image}`]?.default;
+---
+<section class="bienvenue" aria-labelledby="bienvenue-titre">
+  <div class:list={['scene', b.visuel === 'globe' ? 'avec-globe' : 'avec-carte']}>
+    <div class="visuel apparition">
+      {b.visuel === 'globe' ? <Globe duree={24} /> : <CarteMonde />}
+    </div>
+    <div class="conteneur texte-zone apparition">
+      <h2 id="bienvenue-titre" class="grand" aria-label={b.titre}>
+        <span class="blanc" aria-hidden="true">{b.titre_blanc}</span><span class="vert" aria-hidden="true">{b.titre_vert}</span>
+      </h2>
+      <p class="accroche">{b.accroche}</p>
+      <p class="texte">{b.texte}</p>
+      <ul class="liens">
+        {b.liens.map((l: { texte: string; page: string }) => (
+          <li><a href={lien(l.page)}>{l.texte} <span aria-hidden="true">&gt;&gt;</span></a></li>
+        ))}
+      </ul>
+    </div>
+  </div>
+
+  <!-- Banderole inclinée (accueil.yaml → bienvenue.banderole) -->
+  {b.banderole === 'defilante' && (
+    <div class="banderole-cadre">
+      <p class="sr-only">{m.etiquette} : {m.projet}. {m.points.join('. ')}.</p>
+      <div class="banderole defilante" aria-hidden="true">
+        <div class="piste">
+          {/* Deux moitiés identiques : quand la première est sortie, la boucle repart sans saut */}
+          {[0, 1].map(() => (
+            <div class="moitie">
+              {[0, 1].map(() => (
+                <>
+                  <span class="mot">{m.etiquette}</span>
+                  <span class="projet">{m.projet}</span>
+                  {m.points.map((t: string) => <><span class="puce"></span><span class="point-cle">{t}</span></>)}
+                  <span class="puce"></span>
+                </>
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+  {b.banderole === 'chiffres' && (
+    <div class="banderole-cadre">
+      <div class="banderole" style={`--colonnes: ${chiffres.length}`}>
+        <ul class="chiffres">
+          {chiffres.map((c: { nombre: string; libelle: string }) => (
+            <li>
+              <span class="nombre">{c.nombre}</span>
+              <span class="libelle">{c.libelle}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  )}
+
+  <!-- Citation en image -->
+  {citation && (
+    <div class="conteneur citation apparition">
+      <figure>
+        <Image src={citation} alt={b.citation_alt} widths={[360, 560, 824]} sizes="(min-width: 56rem) 22rem, 70vw" loading="lazy" />
+        <figcaption>{b.citation_legende}</figcaption>
+      </figure>
+    </div>
+  )}
+</section>
+
+<style>
+  .bienvenue { padding-top: clamp(4rem, 10vw, 8rem); border-top: 1px solid var(--filet); background: var(--noir); overflow-x: clip; }
+
+  /* 1. Scène : texte à gauche, carte du monde à droite */
+  .scene { position: relative; display: grid; gap: var(--esp-5); padding-bottom: clamp(3rem, 7vw, 6rem); }
+  .texte-zone { position: relative; z-index: 2; }
+  .grand {
+    margin: 0 0 clamp(1.25rem, 2.5vw, 2rem);
+    font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: -0.04em; line-height: 0.9;
+    font-size: clamp(3.2rem, 13vw, 9.5rem); white-space: nowrap;
+  }
+  .grand .blanc { color: var(--blanc); }
+  .grand .vert { color: var(--accent); }
+  .accroche { margin: 0; color: var(--blanc); font-weight: 700; font-size: clamp(1.4rem, 2.6vw, 2.2rem); line-height: 1.2; letter-spacing: -0.01em; }
+  /* Texte bien lisible : couleur claire, graisse normale, taille confortable */
+  .texte { margin: var(--esp-4) 0 0; max-width: 34rem; color: var(--texte); text-shadow: 0 0 14px #000, 0 0 4px #000; font-weight: 400; font-size: clamp(1.08rem, 1.45vw, 1.22rem); line-height: 1.7; }
+  .liens { list-style: none; padding: 0; margin: var(--esp-5) 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 0; }
+  .liens li { margin: 0; display: flex; align-items: center; }
+  .liens li + li::before { content: ''; width: 1px; height: 1.4em; margin: 0 1.5rem; background: var(--filet); }
+  .liens a { color: var(--accent); font-weight: 600; font-size: 1.08rem; text-decoration: none; }
+  @media (max-width: 30rem) {
+    .liens { flex-direction: column; align-items: flex-start; gap: 0.9rem; }
+    .liens li + li::before { display: none; }
+  }
+  .liens a:hover { color: var(--accent-survol); text-decoration: underline; }
+
+  .visuel { order: 2; width: 100%; }
+  .avec-globe .visuel { width: 180px; justify-self: center; }
+  @media (min-width: 64rem) {
+    .scene { min-height: clamp(30rem, 44vw, 44rem); align-items: center; }
+    .texte-zone { grid-row: 1; }
+    .visuel { grid-row: 1; order: 0; }
+    .avec-carte .visuel {
+      position: absolute; z-index: 1; right: -1vw; top: 50%; transform: translateY(-52%);
+      width: min(58vw, 62rem); pointer-events: none;
+    }
+    .avec-carte .texte-zone > * { max-width: min(42vw, 34rem); }
+    .avec-carte .accroche { max-width: none; white-space: nowrap; font-size: clamp(1.4rem, 2.2vw, 2rem); }
+    .avec-carte .grand { max-width: none; }
+    .avec-globe .visuel { position: absolute; right: 8vw; top: 50%; transform: translateY(-50%); width: 200px; }
+  }
+
+  /* 3. Banderole inclinée (blanc cassé), pleine largeur (sans défilement horizontal : overflow-x clip) */
+  .banderole-cadre { margin-block: clamp(4rem, 9vw, 7rem); }
+  .banderole {
+    width: 112vw; margin-left: -6vw; transform: rotate(-3deg);
+    background: #f0ede6; color: #000; /* blanc cassé (comme « TOURÉ ») : pas de vert en plus */
+    padding-block: clamp(1.25rem, 3vw, 2.25rem);
+  }
+  /* Texte défilant */
+  .defilante { overflow: hidden; }
+  .piste { display: flex; width: max-content; animation: defiler 60s linear infinite; }
+  .defilante:hover .piste { animation-play-state: paused; }
+  .moitie { display: flex; align-items: center; flex: none; white-space: nowrap; }
+  .moitie > span { flex: none; }
+  .mot { font-family: var(--police-mono); font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; font-size: clamp(0.75rem, 1.2vw, 1rem); margin-right: 1.25rem; }
+  .projet { font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: -0.03em; line-height: 1; font-size: clamp(2rem, 4.6vw, 4rem); }
+  .point-cle { font-weight: 500; font-size: clamp(1.1rem, 1.9vw, 1.6rem); }
+  .puce { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: #000; margin-inline: clamp(1.25rem, 2.5vw, 2.25rem); }
+  @keyframes defiler { to { transform: translateX(-50%); } }
+  @media (prefers-reduced-motion: reduce) { .piste { animation: none; padding-left: 8vw; } }
+
+  .chiffres {
+    list-style: none; margin: 0 auto; padding: 0 6vw; max-width: calc(var(--largeur) + 12vw);
+    display: grid; grid-template-columns: repeat(var(--colonnes), minmax(0, 1fr)); gap: var(--esp-4);
+  }
+  .chiffres li { margin: 0; display: flex; align-items: baseline; justify-content: center; gap: 0.75rem; }
+  .nombre { font-weight: 800; font-style: italic; letter-spacing: -0.04em; line-height: 0.85; font-size: clamp(3.5rem, 11vw, 8.5rem); }
+  .libelle { font-family: var(--police-mono); font-weight: 500; text-transform: uppercase; letter-spacing: 0.14em; font-size: clamp(0.8rem, 1.4vw, 1.05rem); }
+  @media (max-width: 30rem) {
+    .chiffres li { flex-direction: column; align-items: center; gap: 0.25rem; }
+  }
+
+  /* 4. Citation en image, légende à côté (dessous sur mobile) */
+  .citation { padding-bottom: clamp(4rem, 9vw, 7rem); }
+  .citation figure { margin: 0; display: grid; gap: var(--esp-4); justify-items: center; text-align: center; }
+  .citation :global(img) { width: min(70vw, 22rem); height: auto; }
+  .citation figcaption { color: var(--texte); font-style: italic; font-weight: 300; font-size: clamp(1.1rem, 1.8vw, 1.4rem); line-height: 1.5; max-width: 24rem; }
+  @media (min-width: 56rem) {
+    .citation figure { grid-template-columns: auto minmax(0, 26rem); align-items: center; justify-content: center; gap: clamp(2rem, 5vw, 4rem); text-align: left; }
+    .citation figcaption { padding-left: 1rem; border-left: 2px solid var(--accent); }
+  }
+</style>

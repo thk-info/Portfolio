@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import { lien, nettoyer } from '../lib/outils';
+
+interface Props { projet: any; base?: string; }
+const { projet, base = 'projets' } = Astro.props;
+const d = projet.data;
+---
+<article class="carte carte-projet apparition">
+  {d.image && (
+    <div class="visuel">
+      <Image src={d.image} alt={d.image_alt ?? ''} widths={[400, 800]} sizes="(min-width: 60rem) 22rem, 100vw" loading="lazy" />
+    </div>
+  )}
+  <p class="mono type">{d.type ?? d.statut}</p>
+  <h2 class="h3"><a href={lien(`/${base}/${projet.id}`)}>{d.titre}</a></h2>
+  <p class="doux resume">{nettoyer(d.resume, projet.id)}</p>
+  {d.outils?.length > 0 && (
+    <ul class="etiquettes" aria-label="Outils">
+      {d.outils.slice(0, 4).map((o: string) => <li>{o}</li>)}
+    </ul>
+  )}
+</article>
+
+<style>
+  .carte-projet { position: relative; display: flex; flex-direction: column; gap: var(--esp-2); transition: border-color 200ms; }
+  .carte-projet:hover { border-color: var(--accent); }
+  .carte-projet:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .visuel { margin: calc(-1 * var(--esp-4)) calc(-1 * var(--esp-4)) var(--esp-3); background: #f4f4f2; border-radius: var(--rayon) var(--rayon) 0 0; overflow: hidden; aspect-ratio: 16 / 7; display: grid; place-items: center; }
+  .visuel :global(img) { width: 100%; height: 100%; object-fit: contain; padding: var(--esp-2); }
+  .type { margin: 0; text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.75rem; }
+  h2 { font-size: var(--taille-h3); font-weight: 500; margin: 0; }
+  h2 a { color: var(--blanc); text-decoration: none; }
+  /* Toute la carte est cliquable, le lien reste le titre (accessible). */
+  h2 a::after { content: ''; position: absolute; inset: 0; }
+  h2 a:focus-visible { outline: none; }
+  .carte-projet:hover h2 a { color: var(--accent); }
+  .resume { margin: 0 0 var(--esp-2); font-size: var(--taille-petit); }
+</style>

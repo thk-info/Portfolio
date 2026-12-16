@@ -1,0 +1,133 @@
+---
+// Page Parcours : chronologie en forme de câble réseau, un « port » par étape.
+// Deux dispositions au choix (parcours.yaml, clé « disposition ») :
+//  - centree : câble au centre, étapes alternées à gauche et à droite ;
+//  - fil     : fil central sobre, dates à gauche, texte à droite.
+// Sur mobile, les deux reviennent à un câble à gauche.
+import Base from '../../layouts/Base.astro';
+import d from '../../data/parcours.yaml';
+import { lien, nettoyer } from '../../lib/outils';
+import { getEntry } from 'astro:content';
+
+const experiences = await Promise.all(
+  d.experiences.map(async (e: any) => {
+    if (!e.stage) return e;
+    const stage = await getEntry('stages', e.stage);
+    if (!stage || stage.data.brouillon) return e;
+    return { ...e, detail: stage.data.resume, lienStage: lien(`/parcours/${stage.id}`), mis_en_avant: true };
+  }),
+);
+
+const parties = [
+  { id: 'formation', titre: d.formation_titre, etapes: d.formation },
+  { id: 'experience', titre: d.experience_titre, etapes: experiences, conclusion: d.emplois_conclusion },
+  { id: 'a-venir', titre: d.a_venir_titre, etapes: d.a_venir, futur: true },
+];
+const visible = (t?: string) => !!t && !!nettoyer(t, 'parcours');
+const disposition = d.disposition === 'fil' ? 'fil' : 'centree';
+---
+<Base titre={d.titre}>
+  <header class="tete conteneur">
+    <p class="etiquette-mono">{d.etiquette}</p>
+    <h1 class="grand-titre">{d.titre_page}</h1>
+  </header>
+
+  {parties.map((partie, n) => (
+    <section class:list={['partie', disposition, { futur: partie.futur }]} aria-labelledby={`p-${partie.id}`}>
+      <div class="conteneur">
+        <h2 id={`p-${partie.id}`} class="etiquette-mono titre-partie">
+          {String(n + 1).padStart(2, '0')} · {partie.titre}
+        </h2>
+        <ol class="cable">
+          {partie.etapes.map((e: any) => (
+            <li class:list={['etape apparition', { actuel: e.actuel, 'mis-en-avant': e.mis_en_avant }]}>
+              <span class="port" aria-hidden="true"><span class="led"></span></span>
+              <p class="periode">
+                {e.periode}{e.actuel && <> · {d.en_cours}</>}
+              </p>
+              <div class="corps">
+                <h3 class="titre-etape">{e.titre}</h3>
+                {visible(e.detail) && <p class="detail">{nettoyer(e.detail, 'parcours')}</p>}
+                {e.lienStage && (
+                  <a class="voir" href={e.lienStage}>
+                    {d.voir_stage} <span aria-hidden="true">&gt;&gt;</span><span class="sr-only"> : {e.titre}</span>
+                  </a>
+                )}
+              </div>
+            </li>
+          ))}
+        </ol>
+        {partie.conclusion && <p class="conclusion">{partie.conclusion}</p>}
+      </div>
+    </section>
+  ))}
+</Base>
+
+<style>
+  .tete { padding-block: var(--esp-6) var(--esp-4); }
+
+  .partie { padding-block: clamp(2.5rem, 6vw, 5rem); border-top: 1px solid var(--filet); }
+  .partie:nth-of-type(even) { background: var(--noir-1); }
+  .titre-partie { margin: 0 0 var(--esp-5); color: var(--texte-2); }
+
+  /* ---------- Base (mobile) : câble à gauche ---------- */
+  .cable { --x: 1.25rem; list-style: none; margin: 0; padding: 0 0 0 calc(var(--x) + 2.75rem); position: relative; }
+  .cable::before {
+    content: ''; position: absolute; left: calc(var(--x) - 3px); top: 0.4rem; bottom: 0;
+    width: 6px; border-radius: 3px; background: var(--filet); box-shadow: inset 0 0 0 1px #3a3a3a;
+  }
+  .futur .cable::before { background: none; box-shadow: none; width: 0; left: calc(var(--x) - 1px); border-left: 2px dashed #3a3a3a; }
+
+  .etape { position: relative; padding-bottom: var(--esp-5); margin: 0; }
+  .etape:last-child { padding-bottom: 0.25rem; }
+
+  /* Le port : une prise RJ45 au trait, avec sa LED */
+  .port {
+    position: absolute; left: calc(-2.75rem - 0.875rem); top: 0; z-index: 1;
+    width: 1.75rem; height: 1.4rem; border: 1px solid var(--texte-3); border-radius: 3px; background: var(--noir-1);
+  }
+  .port::before {
+    content: ''; position: absolute; left: 0.45rem; right: 0.45rem; bottom: -1px; height: 0.4rem;
+    border: 1px solid var(--texte-3); border-bottom: 0; background: var(--noir);
+  }
+  .led { position: absolute; right: 0.2rem; top: 0.2rem; width: 0.32rem; height: 0.32rem; border-radius: 50%; background: var(--accent); }
+  .actuel .led, .mis-en-avant .led { box-shadow: 0 0 0.45rem var(--accent); }
+  .futur .port, .futur .port::before { border-style: dashed; background: var(--noir); }
+  .futur .led { background: none; border: 1px solid var(--texte-3); }
+
+  .periode {
+    margin: 0 0 0.3rem; font-family: var(--police-mono); font-size: 0.75rem;
+    text-transform: uppercase; letter-spacing: 0.14em; color: var(--texte-2);
+  }
+  .actuel .periode, .mis-en-avant .periode { color: var(--accent); }
+  .titre-etape { margin: 0; color: var(--blanc); font-size: clamp(1.1rem, 1.6vw, 1.3rem); font-weight: 500; line-height: 1.3; }
+  .futur .titre-etape { color: var(--texte-2); }
+  .detail { margin: 0.35rem 0 0; color: var(--texte-2); font-weight: 300; font-size: 1rem; line-height: 1.6; }
+  .voir { display: inline-flex; gap: 0.4rem; margin-top: 0.6rem; color: var(--accent); font-weight: 500; text-decoration: none; }
+  .voir:hover { color: var(--accent-survol); text-decoration: underline; }
+
+  .conclusion { margin: var(--esp-5) 0 0; color: var(--texte-2); font-weight: 300; }
+
+  @media (min-width: 56rem) {
+    /* ---------- Disposition A : câble centré, étapes alternées ---------- */
+    .centree .titre-partie, .centree .conclusion { text-align: center; }
+    .centree .cable { padding: 0; max-width: 60rem; margin-inline: auto; }
+    .centree .cable::before { left: calc(50% - 3px); }
+    .centree.futur .cable::before { left: calc(50% - 1px); }
+    .centree .etape { width: 50%; padding-right: 3.5rem; text-align: right; }
+    .centree .etape:nth-child(even) { margin-left: 50%; padding-right: 0; padding-left: 3.5rem; text-align: left; }
+    .centree .port { left: auto; right: -0.875rem; }
+    .centree .etape:nth-child(even) .port { right: auto; left: -0.875rem; }
+    .centree .voir { justify-content: flex-end; }
+
+    /* ---------- Disposition B : fil central sobre, dates à gauche ---------- */
+    .fil .titre-partie, .fil .conclusion { max-width: 56rem; margin-inline: auto; }
+    .fil .cable { padding: 0; max-width: 56rem; margin-inline: auto; }
+    .fil .cable::before { left: calc(14rem - 0.5px); width: 1px; border-radius: 0; background: #3a3a3a; box-shadow: none; }
+    .fil.futur .cable::before { left: calc(14rem - 1px); width: 0; background: none; border-left: 1px dashed #4a4a4a; }
+    .fil .etape { display: grid; grid-template-columns: 14rem minmax(0, 1fr); align-items: start; }
+    .fil .periode { grid-column: 1; padding-right: 2.5rem; text-align: right; margin: 0.25rem 0 0; }
+    .fil .corps { grid-column: 2; padding-left: 2.5rem; }
+    .fil .port { left: calc(14rem - 0.875rem); }
+  }
+</style>

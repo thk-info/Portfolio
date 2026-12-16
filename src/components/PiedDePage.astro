@@ -1,0 +1,38 @@
+---
+// Pied de page allégé : nom, liens essentiels, e-mail / LinkedIn / GitHub, copyright.
+import site from '../data/site.yaml';
+import coord from '../data/coordonnees.yaml';
+import LiensSociaux from './LiensSociaux.astro';
+import { lien } from '../lib/outils';
+---
+<footer class="pied">
+  <div class="conteneur grille">
+    <div class="identite">
+      <a class="marque titre" href={lien('/')}>{site.nom}</a>
+      <a class="email" href={`mailto:${coord.email}`}>{coord.email}</a>
+    </div>
+    <nav aria-label="Liens du pied de page">
+      <ul class="liens">
+        {site.pied_de_page.map((item: { texte: string; page: string }) => <li><a href={lien(item.page)}>{item.texte}</a></li>)}
+      </ul>
+    </nav>
+    <LiensSociaux />
+  </div>
+  <p class="conteneur mention">{site.mention}</p>
+</footer>
+
+<style>
+  .pied { border-top: 1px solid var(--separateur); padding-block: var(--esp-5) var(--esp-4); }
+  .grille { display: grid; gap: var(--esp-4); align-items: center; }
+  @media (min-width: 60rem) { .grille { grid-template-columns: auto 1fr auto; gap: var(--esp-5); } }
+  .identite { display: flex; flex-direction: column; gap: 0.3rem; }
+  .marque { font-size: 1.4rem; color: var(--blanc); text-decoration: none; }
+  .email { font-family: var(--police-mono); font-size: 0.8rem; color: var(--texte-2); text-decoration: none; }
+  .email:hover { color: var(--accent); }
+  .liens { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+  @media (min-width: 60rem) { .liens { justify-content: center; } }
+  .liens li { margin: 0; }
+  .liens a { color: var(--texte); text-decoration: none; font-size: 0.95rem; }
+  .liens a:hover { color: var(--accent); }
+  .mention { margin-top: var(--esp-4); margin-bottom: 0; color: var(--texte-2); font-size: 0.85rem; }
+</style>

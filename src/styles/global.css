@@ -1,0 +1,166 @@
+/* Styles communs. Les valeurs viennent toutes de tokens.css. */
+@import './tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: calc(var(--hauteur-nav) + 1rem); }
+body {
+  margin: 0;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police-texte);
+  font-size: var(--taille-texte);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+img { max-width: 100%; height: auto; display: block; }
+a { color: var(--accent); text-underline-offset: 0.2em; }
+a:hover { color: var(--accent-survol); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+strong { color: var(--texte-fort); font-weight: 500; }
+p { margin: 0 0 var(--esp-3); }
+ul, ol { margin: 0 0 var(--esp-3); padding-left: 1.25em; }
+li { margin-bottom: var(--esp-2); }
+li::marker { color: var(--texte-doux); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.lien-evitement { position: absolute; left: var(--esp-3); top: -3rem; z-index: 100; background: var(--accent); color: #000; padding: var(--esp-2) var(--esp-3); border-radius: var(--rayon); font-weight: 600; }
+.lien-evitement:focus { top: var(--esp-3); color: #000; }
+
+/* --- Mise en page --- */
+.conteneur { width: min(100% - 2.5rem, var(--largeur)); margin-inline: auto; }
+.section { padding-block: var(--esp-6); }
+@media (min-width: 48rem) { .section { padding-block: var(--esp-7); } }
+.section + .section { border-top: 1px solid var(--separateur); }
+.section:nth-of-type(even):not(.fond-points) { background: var(--noir-1); }
+.prose { max-width: var(--largeur-texte); }
+.grille-2 { display: grid; gap: var(--esp-5); }
+@media (min-width: 56rem) { .grille-2 { grid-template-columns: 1fr 1fr; align-items: start; } }
+.grille-cartes { display: grid; gap: var(--esp-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr)); }
+
+/* Fond « grille de points » des sections techniques */
+.fond-points {
+  background-color: var(--fond-specs);
+  background-image: radial-gradient(var(--points) 1px, transparent 1.2px);
+  background-size: 24px 24px;
+  border-top: 1px solid var(--filet);
+}
+
+/* --- Titres --- */
+h1, h2, h3, h4 { color: var(--blanc); line-height: 1.1; margin: 0 0 var(--esp-4); }
+.titre {
+  font-family: var(--police-titre);
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  letter-spacing: -0.03em;
+  color: var(--blanc);
+}
+h1.titre { font-size: var(--taille-h1); }
+h2.titre { font-size: clamp(1.6rem, 3.6vw, 2.6rem); }
+h3 { font-size: var(--taille-h3); font-weight: 500; letter-spacing: -0.01em; }
+/* Grand titre de page (h1), commun à toutes les pages intérieures */
+.grand-titre {
+  margin: 0.5rem 0 0; color: var(--blanc);
+  font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: -0.03em; line-height: 0.95;
+  font-size: clamp(2.5rem, 7vw, 5.5rem);
+}
+.sur-titre {
+  display: block;
+  font-family: var(--police-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--texte-2);
+  margin-bottom: var(--esp-3);
+}
+.chapo { font-size: clamp(1.1rem, 1.6vw, 1.25rem); font-weight: 300; color: var(--texte); max-width: var(--largeur-texte); }
+.doux { color: var(--texte-doux); }
+.mono { font-family: var(--police-mono); font-size: 0.8rem; color: var(--texte-mono); }
+
+/* --- Boutons (anciens noms, même rendu que .btn) --- */
+.boutons { display: flex; flex-wrap: wrap; gap: var(--esp-3); margin-top: var(--esp-4); }
+.bouton {
+  display: inline-flex; align-items: center; gap: var(--esp-2);
+  padding: 0.7rem 1.2rem;
+  border-radius: var(--rayon-bouton);
+  border: 1px solid var(--filet);
+  color: var(--blanc); background: transparent;
+  font-weight: 500; font-size: 0.95rem;
+  text-decoration: none;
+  transition: color 200ms, border-color 200ms;
+}
+.bouton:hover { border-color: var(--accent); color: var(--accent); }
+.bouton-plein { border-color: #4a4a4a; }
+.bouton-desactive, .bouton-desactive:hover { border-style: dashed; border-color: #3a3a3a; color: var(--texte-3); cursor: default; }
+
+/* --- Cartes : un simple cadre fin, jamais de fond gris --- */
+.carte {
+  background: transparent;
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon);
+  padding: var(--esp-4);
+}
+.carte > :last-child { margin-bottom: 0; }
+
+/* --- Fiche technique (étiquette mono à gauche, valeur à droite, filets fins) --- */
+.fiche { margin: 0; }
+.fiche > div { display: grid; grid-template-columns: 10rem 1fr; gap: var(--esp-3); padding-block: 0.85rem; border-bottom: 1px solid var(--filet); }
+.fiche > div:first-child { border-top: 1px solid var(--filet); }
+.fiche dt { font-family: var(--police-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--texte-2); padding-top: 0.2rem; }
+.fiche dd { margin: 0; color: var(--texte); font-weight: 300; }
+@media (max-width: 30rem) { .fiche > div { grid-template-columns: 1fr; gap: var(--esp-1); } }
+
+/* --- Étiquettes --- */
+.etiquettes { display: flex; flex-wrap: wrap; gap: var(--esp-2); list-style: none; padding: 0; margin: 0; }
+.etiquettes li { margin: 0; font-family: var(--police-mono); font-size: 0.75rem; color: var(--texte-2); border: 1px solid var(--filet); border-radius: var(--rayon-bouton); padding: 0.3rem 0.6rem; }
+
+/* --- Tableaux --- */
+.tableau-defile { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: var(--taille-petit); }
+th, td { text-align: left; vertical-align: top; padding: var(--esp-3); border-bottom: 1px solid var(--filet); }
+th { font-family: var(--police-mono); font-size: 0.75rem; font-weight: 400; text-transform: uppercase; letter-spacing: 0.14em; color: var(--texte-2); }
+td { color: var(--texte); font-weight: 300; }
+
+/* --- Pastille « disponible » --- */
+.pastille { display: inline-flex; align-items: center; gap: var(--esp-2); font-family: var(--police-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--texte-2); }
+.pastille::before { content: ''; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgb(220 243 62 / 0.6); }
+
+/* --- Apparition au défilement (sobre) --- */
+.js .apparition { opacity: 0; transform: translateY(18px); transition: opacity var(--duree) ease, transform var(--duree) ease; }
+.js .apparition.visible { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .js .apparition { opacity: 1; transform: none; transition: none; }
+}
+
+/* =====================================================================
+   REFONTE : éléments communs du nouveau style
+   ===================================================================== */
+
+/* Grain discret sur toute la page (bruit SVG, très peu opaque) */
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Étiquette technique : mono, majuscules, lettres espacées */
+.etiquette-mono {
+  font-family: var(--police-mono); font-size: 0.75rem; font-weight: 400;
+  text-transform: uppercase; letter-spacing: 0.14em; color: var(--texte-2);
+}
+
+/* Bouton du nouveau style : bordure 1 px, coins 6 px, accent au survol */
+.btn {
+  display: inline-flex; align-items: center; gap: 0.5em;
+  padding: 0.7rem 1.2rem;
+  border: 1px solid var(--filet); border-radius: var(--rayon-bouton);
+  color: var(--blanc); background: transparent;
+  font-size: 0.95rem; font-weight: 500; text-decoration: none; white-space: nowrap;
+  transition: border-color 200ms, color 200ms;
+}
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn-clair { border-color: #4a4a4a; }
+
+/* Point de statut (couleur d'accent) */
+.point { display: inline-block; width: 0.5rem; height: 0.5rem; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px rgb(220 243 62 / 0.6); flex: none; }

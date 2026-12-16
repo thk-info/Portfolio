@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import pages from '../../data/pages.yaml';
+import { homelabPublie } from '../../lib/contenus';
+import { lien } from '../../lib/outils';
+
+export async function getStaticPaths() {
+  const entrees = await homelabPublie();
+  return entrees.map((entree) => ({ params: { id: entree.id }, props: { entree } }));
+}
+
+const { entree } = Astro.props;
+const d = entree.data;
+const { Content } = await render(entree);
+---
+<Base titre={d.titre} description={d.resume}>
+  <article class="conteneur page">
+    <a class="retour mono" href={lien('/homelab')}>← {pages.homelab.retour}</a>
+    <h1 class="titre">{d.titre}</h1>
+    <p class="chapo">{d.resume}</p>
+    {d.outils.length > 0 && <ul class="etiquettes">{d.outils.map((o) => <li>{o}</li>)}</ul>}
+    {d.image && <Image src={d.image} alt={d.image_alt ?? ''} widths={[600, 1000]} class="visuel" />}
+    <div class="prose texte"><Content /></div>
+    {d.lien && <a class="bouton bouton-plein" href={d.lien} target="_blank" rel="noopener">En savoir plus<span class="sr-only"> (nouvel onglet)</span></a>}
+  </article>
+</Base>
+
+<style>
+  .page { padding-block: var(--esp-5) var(--esp-6); }
+  .retour { display: inline-block; margin-bottom: var(--esp-5); text-decoration: none; color: var(--texte-mono); }
+  .visuel { margin-block: var(--esp-5); border-radius: var(--rayon); }
+  .texte { margin-top: var(--esp-5); }
+</style>

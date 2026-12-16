@@ -1,0 +1,35 @@
+---
+// Page Autres réalisations : liste automatique des projets marqués « autre: true ».
+import Base from '../layouts/Base.astro';
+import EnTetePage from '../components/EnTetePage.astro';
+import CarteProjet from '../components/CarteProjet.astro';
+import d from '../data/autres-realisations.yaml';
+import { projetsPublies } from '../lib/contenus';
+import { lien } from '../lib/outils';
+
+const autres = (await projetsPublies()).filter((p) => p.data.autre);
+---
+<Base titre={d.titre}>
+  <EnTetePage titre={d.titre} />
+
+  <section class="section fond-points bloc">
+    <div class="conteneur">
+      {autres.length > 0 ? (
+        <div class="grille-cartes">
+          {autres.map((p) => <CarteProjet projet={p} />)}
+        </div>
+      ) : (
+        <div class="bientot apparition">
+          <p class="phrase">{d.bientot}</p>
+          <a class="btn" href={lien('/projets')}>{d.retour} <span aria-hidden="true">→</span></a>
+        </div>
+      )}
+    </div>
+  </section>
+</Base>
+
+<style>
+  .bloc { min-height: 40vh; }
+  .bientot { display: flex; flex-direction: column; align-items: flex-start; gap: var(--esp-4); }
+  .phrase { margin: 0; color: var(--texte); font-weight: 300; font-size: clamp(1.15rem, 2vw, 1.4rem); }
+</style>

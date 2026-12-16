@@ -1,0 +1,10 @@
+---
+import Base from '../layouts/Base.astro';
+import EnTetePage from '../components/EnTetePage.astro';
+import { lien } from '../lib/outils';
+---
+<Base titre="Page introuvable">
+  <EnTetePage surTitre="Erreur 404" titre="Page introuvable">
+    <div class="boutons"><a class="bouton bouton-plein" href={lien('/')}>Retour à l'accueil</a></div>
+  </EnTetePage>
+</Base>

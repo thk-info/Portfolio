@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.astro/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Fichiers privés (captures CheckCI en attente de l'autorisation de l'ARTCI) : jamais publiés
+prive/

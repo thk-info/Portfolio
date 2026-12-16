@@ -1,0 +1,29 @@
+# Page 7 — Projet professionnel
+titre: Projet professionnel
+objectif: "**Mon objectif : devenir expert en cybersécurité.** Le réseau est ma base technique et ma porte d'entrée, pas mon objectif final."
+
+etapes_titre: Mes prochaines étapes
+etapes:
+  - "**Stage, du 15 mars au 4 juin 2027** — découvrir une équipe informatique de l'intérieur : administration réseau, supervision, sécurité, résolution d'incidents."
+  - "**Alternance en 3e année de BUT (2027 – 2028)** — apprendre en entreprise tout en terminant ma formation."
+  - "**Master en cybersécurité** — piste que j'envisage pour aller plus loin. Le stage et l'alternance m'aideront à choisir."
+  - "**Expert en cybersécurité**, puis des responsabilités en sécurité informatique."
+  - "**À long terme, créer mon entreprise.**"
+
+recherche_titre: Le stage et l'alternance que je cherche
+recherche:
+  - { libelle: Domaines, valeur: "administration réseau, systèmes, sécurité informatique." }
+  - { libelle: Ce que je veux découvrir, valeur: "le fonctionnement d'un vrai réseau d'entreprise, les méthodes d'une équipe IT, la surveillance et la sécurité d'un système, les outils utilisés au quotidien." }
+  - { libelle: Ce que j'apporte, valeur: "des bases solides en Cisco et Linux, une première expérience en entreprise (ARTCI), l'habitude de documenter mon travail, et du calme quand quelque chose ne marche pas." }
+  - { libelle: Où, valeur: "Valence, Paris, ou ailleurs selon l'opportunité." }
+
+pourquoi_titre: Pourquoi la cybersécurité
+pourquoi: Je veux comprendre les systèmes pour mieux les protéger. Mes projets m'ont montré qu'un réseau mal configuré ou un objet mal sécurisé peut être attaqué très simplement. J'ai envie d'être celui qui empêche ça.
+
+valeurs_titre: Mes valeurs
+valeurs_colonnes: [Valeur, Ce qu'elle veut dire pour moi]
+valeurs:
+  - [Savoir, "« Pas de pouvoir sans savoir. »"]
+  - [Indépendance, Être libre de mes choix.]
+  - [Réussite, Aller au bout de mes  objectifs.]
+  - [Aide aux autres, Partager ce que je sais et utiliser ma réussite pour améliorer la vie des autres.]

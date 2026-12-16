@@ -1,0 +1,122 @@
+---
+import site from '../data/site.yaml';
+import { lien } from '../lib/outils';
+
+interface Props { accueil?: boolean; }
+const { accueil = false } = Astro.props;
+const actuel = Astro.url.pathname.replace(/\/$/, '');
+const estActif = (page: string) => {
+  const cible = lien(page).replace(/\/$/, '');
+  return actuel === cible || actuel.startsWith(`${cible}/`);
+};
+---
+<header class="entete">
+  <nav class="conteneur barre" aria-label="Navigation principale">
+    {accueil ? (
+      <a class="pastille-haut" href={lien('/contact')}>
+        <span class="point" aria-hidden="true"></span>{site.pastille}
+      </a>
+    ) : (
+      <a class="marque" href={lien('/')}>
+        <span class="titre">{site.nom}</span>
+      </a>
+    )}
+    <button class="menu-bouton" type="button" aria-expanded="false" aria-controls="menu-principal">
+      <span class="sr-only">Ouvrir le menu</span>
+      <span class="menu-icone" aria-hidden="true"></span>
+    </button>
+    <ul class="menu" id="menu-principal">
+      {site.menu.map((item: { texte: string; page: string }) => (
+        <li>
+          <a href={lien(item.page)} aria-current={estActif(item.page) ? 'page' : undefined}>{item.texte}</a>
+        </li>
+      ))}
+      <li class="contact-mobile"><a href={lien('/contact')}>{site.bouton_contact} ↗</a></li>
+    </ul>
+    <a class="btn contact" href={lien('/contact')}>{site.bouton_contact} <span aria-hidden="true">↗</span></a>
+  </nav>
+</header>
+
+<script>
+  const bouton = document.querySelector<HTMLButtonElement>('.menu-bouton');
+  const menu = document.getElementById('menu-principal');
+  bouton?.addEventListener('click', () => {
+    const ouvert = bouton.getAttribute('aria-expanded') === 'true';
+    bouton.setAttribute('aria-expanded', String(!ouvert));
+    bouton.querySelector('.sr-only')!.textContent = ouvert ? 'Ouvrir le menu' : 'Fermer le menu';
+    menu?.classList.toggle('ouvert', !ouvert);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && bouton?.getAttribute('aria-expanded') === 'true') {
+      bouton.click();
+      bouton.focus();
+    }
+  });
+</script>
+
+<style>
+  .entete {
+    position: sticky; top: 0; z-index: 50;
+    background: rgb(0 0 0 / 0.85);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--filet);
+  }
+  .barre { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: var(--esp-4); height: var(--hauteur-nav); }
+  .barre > :first-child { justify-self: start; }
+  .contact { justify-self: end; }
+  .pastille-haut {
+    display: inline-flex; align-items: center; gap: 0.6rem;
+    padding: 0.45rem 0.9rem; border: 1px solid var(--filet); border-radius: 999px;
+    color: var(--texte); font-size: 0.85rem; text-decoration: none; white-space: nowrap;
+    transition: border-color 200ms;
+  }
+  .pastille-haut:hover { border-color: var(--accent); color: var(--blanc); }
+  .contact-mobile { display: none; }
+  .marque { text-decoration: none; color: var(--texte); font-size: 1.3rem; }
+  .marque:hover { color: var(--texte-fort); }
+  .marque .titre { letter-spacing: -0.02em; }
+  .menu { list-style: none; margin: 0; padding: 0; display: flex; gap: clamp(1rem, 2.4vw, 2.25rem); }
+  .menu li { margin: 0; }
+  .menu a { color: var(--texte-2); text-decoration: none; font-size: 0.95rem; padding-block: 0.4rem; border-bottom: 2px solid transparent; transition: color 200ms, border-color 200ms; }
+  .menu a:hover { color: var(--blanc); }
+  .menu a[aria-current='page'] { color: var(--accent); border-bottom-color: var(--accent); }
+  .menu-bouton { display: none; }
+
+  @media (max-width: 60rem) {
+    .barre { display: flex; justify-content: space-between; }
+    .contact { display: none; }
+    .contact-mobile { display: block; }
+    .menu-bouton {
+      display: grid; place-items: center;
+      width: 2.75rem; height: 2.75rem;
+      background: none; border: 1px solid var(--separateur); border-radius: var(--rayon);
+      cursor: pointer;
+    }
+    .menu-icone, .menu-icone::before, .menu-icone::after {
+      display: block; width: 1.2rem; height: 2px; background: var(--texte); position: relative; transition: transform 200ms;
+    }
+    .menu-icone::before, .menu-icone::after { content: ''; position: absolute; left: 0; }
+    .menu-icone::before { top: -6px; }
+    .menu-icone::after { top: 6px; }
+    .menu-bouton[aria-expanded='true'] .menu-icone { background: transparent; }
+    .menu-bouton[aria-expanded='true'] .menu-icone::before { transform: translateY(6px) rotate(45deg); }
+    .menu-bouton[aria-expanded='true'] .menu-icone::after { transform: translateY(-6px) rotate(-45deg); }
+
+    .menu {
+      display: none;
+      position: absolute; top: var(--hauteur-nav); left: 0; right: 0;
+      flex-direction: column; gap: 0;
+      background: #000; border-bottom: 1px solid var(--separateur);
+      padding: var(--esp-3) 1.25rem var(--esp-4);
+    }
+    .menu.ouvert { display: flex; }
+    .menu a { display: block; padding-block: 0.75rem; border-bottom: 1px solid var(--separateur); }
+    .menu a[aria-current='page'] { border-bottom-color: var(--separateur); }
+  }
+  /* Sans JavaScript, le menu reste visible sur mobile. */
+  :global(html:not(.js)) .menu-bouton { display: none; }
+  @media (max-width: 60rem) {
+    :global(html:not(.js)) .menu { display: flex; position: static; flex-direction: row; flex-wrap: wrap; gap: var(--esp-3); padding: 0; border: 0; }
+    :global(html:not(.js)) .barre { height: auto; flex-wrap: wrap; padding-block: var(--esp-3); }
+  }
+</style>

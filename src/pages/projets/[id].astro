@@ -1,0 +1,46 @@
+---
+// Page d'un projet : 01 Le projet en un regard · 02 à 05 viennent du fichier
+// Markdown (Contexte et objectif, Architecture et fonctionnement,
+// Réalisation technique, Bilan) · 06 Ressources (dépôt GitHub, liens).
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageDetail from '../../components/PageDetail.astro';
+import pages from '../../data/pages.yaml';
+import { projetsPublies } from '../../lib/contenus';
+import { lien, nettoyer } from '../../lib/outils';
+
+export async function getStaticPaths() {
+  const projets = await projetsPublies();
+  return projets.map((projet) => ({ params: { id: projet.id }, props: { projet } }));
+}
+
+const { projet } = Astro.props;
+const d = projet.data;
+const { Content } = await render(projet);
+const p = pages.projets;
+
+const fiche = [
+  ['Date', d.periode],
+  ['Statut', d.statut],
+  ['Cadre', d.cadre],
+  ['Référence', d.reference_sae],
+].filter(([, v]) => v && nettoyer(v, projet.id)) as [string, string][];
+
+const ressources = [
+  ...(d.depot_github ? [{ texte: p.bouton_depot, url: d.depot_github, github: true }] : []),
+  ...d.ressources,
+];
+---
+<Base titre={d.titre} description={nettoyer(d.resume, projet.id)}>
+  <PageDetail
+    titre={d.titre} type={d.type} chapo={nettoyer(d.resume, projet.id)}
+    retour={{ texte: p.retour, href: lien('/projets') }}
+    titreRegard={p.parties.regard} titreRessources={p.parties.ressources}
+    photo={d.visuel_page ?? d.photo} photoAlt={d.visuel_page ? d.visuel_page_alt : d.photo_alt}
+    fiche={fiche} outils={d.outils} ressources={ressources}
+    titreGalerie={p.parties.captures}
+    galerie={d.captures.map((c: any) => ({ src: c.image, alt: c.alt, legende: c.legende }))}
+  >
+    <Content />
+  </PageDetail>
+</Base>

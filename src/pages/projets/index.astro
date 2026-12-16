@@ -1,0 +1,141 @@
+---
+// Page Projets : chaque projet est présenté comme une fiche produit.
+//  - disposition « superpose » : le texte est posé sur la zone vide de la photo ;
+//  - disposition « cote » : le texte est à côté de la photo (côtés alternés) ;
+//  - sans photo : le texte et la liste des points clés.
+// Les projets marqués « autre: true » sont listés sur la page Autres réalisations.
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import pages from '../../data/pages.yaml';
+import { projetsPublies } from '../../lib/contenus';
+import { lien, nettoyer } from '../../lib/outils';
+
+const publies = await projetsPublies();
+const projets = publies.filter((p) => !p.data.autre);
+const p = pages.projets;
+const total = publies.length;
+---
+<Base titre={p.titre}>
+  <header class="tete conteneur">
+    <h1 class="grand-titre">{p.titre}</h1>
+  </header>
+
+  {projets.map((projet, i) => {
+    const d = projet.data;
+    const superpose = d.photo && d.disposition === 'superpose';
+    const texte = (
+      <div class="texte">
+        <p class="etiquette-mono">{String(i + 1).padStart(2, '0')} · {d.type}</p>
+        <h2 id={`t-${projet.id}`} class="titre-projet">{d.titre}</h2>
+        <p class="resume">{nettoyer(d.resume, projet.id)}</p>
+        {d.points.length > 0 && (
+          <ul class="points" aria-label="Points clés">
+            {d.points.map((pt: string) => <li>{pt}</li>)}
+          </ul>
+        )}
+        <a class="voir" href={lien(`/projets/${projet.id}`)}>
+          {p.voir_projet} <span aria-hidden="true">&gt;&gt;</span><span class="sr-only"> : {d.titre}</span>
+        </a>
+      </div>
+    );
+    return (
+      <section
+        class:list={['projet apparition', superpose ? 'superpose' : 'cote', { inverse: i % 2 === 1, 'sans-photo': !d.photo }]}
+        aria-labelledby={`t-${projet.id}`}
+      >
+        {superpose ? (
+          <div class="conteneur scene">
+            <Image src={d.photo} alt={d.photo_alt ?? ''} widths={[640, 1000, 1216]} sizes="(min-width: 72rem) 72rem, 100vw" loading={i === 0 ? 'eager' : 'lazy'} />
+            {texte}
+          </div>
+        ) : (
+          <div class="conteneur grille">
+            {texte}
+            {d.photo && (
+              <div class="image">
+                <Image src={d.photo} alt={d.photo_alt ?? ''} widths={[640, 1000, 1268]} sizes="(min-width: 64rem) 44rem, 100vw" loading={i === 0 ? 'eager' : 'lazy'} />
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+    );
+  })}
+
+  <div class="conteneur suite">
+    <p class="compteur">
+      <span class="nombre">{total}</span>
+      <span class="etiquette-mono">{total > 1 ? p.compteur_plusieurs : p.compteur_un}</span>
+    </p>
+    <a class="btn" href={lien('/autres-realisations')}>{p.autres} <span aria-hidden="true">→</span></a>
+  </div>
+</Base>
+
+<style>
+  .tete { padding-block: var(--esp-6) var(--esp-4); }
+
+  .projet { padding-block: clamp(3rem, 8vw, 7rem); border-top: 1px solid var(--filet); }
+  .projet:nth-of-type(odd) { background: var(--noir-1); }
+
+  .titre-projet {
+    margin: 0.75rem 0 1rem; color: var(--blanc);
+    font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1.02;
+    font-size: clamp(1.7rem, 3.2vw, 2.7rem);
+  }
+  .resume { color: var(--texte); font-weight: 300; font-size: clamp(1.05rem, 1.3vw, 1.15rem); line-height: 1.65; max-width: 32rem; }
+
+  /* Points clés : mono, séparés par des filets */
+  .points { list-style: none; padding: 0; margin: var(--esp-4) 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .points li {
+    margin: 0; display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.35rem 0.7rem; border: 1px solid var(--filet); border-radius: var(--rayon-bouton);
+    background: rgb(0 0 0 / 0.55);
+    font-family: var(--police-mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texte);
+  }
+  .points li::before { content: ''; width: 0.35rem; height: 0.35rem; border-radius: 50%; background: var(--accent); flex: none; }
+
+  .voir { display: inline-flex; gap: 0.4rem; margin-top: 0.5rem; color: var(--accent); font-weight: 500; text-decoration: none; }
+  .voir:hover { color: var(--accent-survol); text-decoration: underline; }
+
+  .image :global(img), .scene :global(img) { width: 100%; height: auto; display: block; }
+  /* Fondu des bords : la photo se fond dans le fond noir de la section */
+  .image :global(img) {
+    -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%);
+            mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 70%, transparent 100%);
+  }
+  .scene :global(img) {
+    -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 94%, transparent), linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent);
+            mask-image: linear-gradient(90deg, transparent 0, #000 12%, #000 94%, transparent), linear-gradient(180deg, transparent 0, #000 12%, #000 88%, transparent);
+    -webkit-mask-composite: source-in; mask-composite: intersect;
+  }
+
+  /* Texte à côté de la photo */
+  .grille { display: grid; gap: var(--esp-5); align-items: center; }
+  @media (min-width: 64rem) {
+    .cote .grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(2rem, 5vw, 5rem); }
+    .cote.inverse .grille { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+    .cote.inverse .texte { order: 2; }
+    .sans-photo .grille { grid-template-columns: minmax(0, 40rem); }
+  }
+
+  /* Texte posé sur la zone vide de la photo (comme une fiche produit) */
+  .scene { position: relative; display: grid; gap: var(--esp-4); }
+  /* Mobile : on recadre sur l'ordinateur (la zone vide de gauche sert au texte sur grand écran) */
+  @media (max-width: 63.99rem) {
+    .scene :global(img) { aspect-ratio: 4 / 3; object-fit: cover; object-position: 85% 50%; }
+  }
+  @media (min-width: 64rem) {
+    .scene .texte {
+      position: absolute; left: clamp(1.5rem, 3vw, 3rem); top: 50%; transform: translateY(-50%);
+      width: min(40%, 28rem);
+    }
+    .scene .resume { max-width: none; }
+  }
+
+  .suite {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--esp-4);
+    padding-block: var(--esp-6); border-top: 1px solid var(--filet);
+  }
+  .compteur { margin: 0; display: flex; align-items: baseline; gap: 0.75rem; }
+  .nombre { color: var(--blanc); font-weight: 800; font-style: italic; font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1; }
+</style>

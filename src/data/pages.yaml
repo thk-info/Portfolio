@@ -1,0 +1,51 @@
+# Petits textes des pages Projets et Homelab.
+projets:
+  titre: Mes projets
+  introduction: "Cinq projets, chacun présenté de la même façon : le contexte, mon rôle, ce que j'ai réalisé, les difficultés et le résultat."
+  bouton_depot: Voir le dépôt GitHub
+  retour: Tous les projets
+  autres: Voir d'autres réalisations
+  fiche_titre: Fiche
+  # Compteur en bas de la page, calculé à partir des projets publiés (sans les brouillons).
+  compteur_un: projet réalisé
+  compteur_plusieurs: projets réalisés
+  voir_projet: Voir le projet
+  parties:
+    regard: Le projet en un regard
+    ressources: Ressources
+    captures: Captures d'écran
+  lien_documentation: Documentation (PDF)
+
+homelab:
+  titre: Homelab
+  # Texte affiché tant qu'aucune entrée n'est publiée (pas de texte du fichier de contenu : à écrire par vous).
+  bientot: Bientôt
+  retour: Tout le homelab
+  # Mes machines. « photo » : nom d'un fichier de src/assets/homelab/ ; tant qu'il manque, un cadre réservé s'affiche.
+  materiel_titre: Mes machines
+  photo_reservee: Photo à venir
+  materiel:
+    - { role: Tour n°1, nom: Lenovo ThinkCentre M910s, photo: tour-1-lenovo-m910s.webp }
+    - { role: Tour n°2, nom: Dell OptiPlex 7040, photo: tour-2-dell-optiplex-7040.webp }
+    - { role: Routeur, nom: Cisco 1800 Series, photo: routeur-cisco-1800.webp }
+  # Bandeau en haut de la page (image dans src/assets/homelab/). Laisser vide pour le retirer.
+  bandeau: homelab-terminal.webp
+  bandeau_alt: "Mains gantées sur un clavier, devant un écran qui affiche un terminal."
+
+  # Formulaire « Proposer un projet », envoyé par e-mail grâce à FormSubmit (formsubmit.co, gratuit, sans compte).
+  # ACTIVATION, une seule fois : remplir le formulaire soi-même, puis cliquer sur le lien reçu par e-mail.
+  formulaire:
+    titre: Proposer un projet
+    intro: Vous avez une idée, un besoin ou un projet à faire avancer ensemble ? Décrivez-le-moi en quelques lignes.
+    # Code FormSubmit lié à himadtoure40@gmail.com : il remplace l'adresse dans le formulaire.
+    # Vide = adresse principale de coordonnees.yaml (à activer aussi chez FormSubmit).
+    destinataire: 5a11b3c5c29d15692635cc1d78bf5a68
+    objet: Proposition de projet
+    champs: { nom: Votre nom, email: Votre e-mail, type: Type de projet, projet: Votre projet }
+    types: [Réseau, Cybersécurité, Développement, Radio et télécoms, Autre]
+    exemple: Le besoin, le contexte, les délais…
+    bouton: Envoyer
+    envoi: Envoi en cours… Cela peut prendre une minute, gardez la page ouverte.
+    succes: Merci, votre message est envoyé. Je vous réponds par e-mail.
+    echec: "L'envoi n'a pas fonctionné. Votre texte est toujours là : écrivez-moi à"
+    aide: Votre message m'est transmis par e-mail via FormSubmit, qui le conserve 30 jours.

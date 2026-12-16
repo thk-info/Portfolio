@@ -1,0 +1,7 @@
+# Page 6 — Autres réalisations
+# La liste se remplit toute seule : un projet dont l'en-tête contient « autre: true »
+# (dans src/content/projets/) apparaît ici dès qu'il est publié (brouillon: false).
+# Tant qu'il n'y en a aucun, la phrase « bientot » est affichée.
+titre: Autres réalisations
+bientot: D'autres projets arrivent bientôt.
+retour: Voir mes projets

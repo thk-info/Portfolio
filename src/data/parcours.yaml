@@ -1,0 +1,61 @@
+# Page 3 — Parcours
+# Une chronologie en forme de câble réseau : un « port » par étape.
+# Ajouter une étape = ajouter un élément dans la bonne liste.
+#   actuel: true  → LED allumée qui brille (étape en cours)
+#   Les étapes de « a_venir » sont dessinées en pointillés.
+titre: Parcours
+# Disposition de la chronologie : « centree » (câble au centre, étapes à gauche et à droite)
+# ou « fil » (fil central sobre, dates à gauche, texte à droite).
+disposition: centree
+voir_stage: Voir le stage
+etiquette: Formation et expérience
+titre_page: Mon parcours
+en_cours: en cours
+
+formation_titre: Formation
+formation:
+  - periode: 2023 – 2024
+    titre: Baccalauréat général
+    detail: "Spécialités Mathématiques et Sciences de l'ingénieur, obtenu le 8 juillet 2024 · Lycée Camille Vernet, Valence"
+  - periode: 2024 – 2026
+    titre: "BUT R&T, 1re année"
+    detail: IUT de Valence
+  - periode: 2026 – 2027
+    titre: "BUT R&T, 2e année, parcours Cybersécurité"
+    detail: IUT de Valence
+    actuel: true
+
+experience_titre: Expérience
+experiences:
+  - periode: Juillet – août 2026 · Abidjan
+    titre: "Stagiaire en informatique, ARTCI"
+    stage: stage-artci   # page détaillée : src/content/stages/stage-artci.md (le résumé vient de ce fichier)
+  - periode: Été 2025
+    titre: "Employé polyvalent, McDonald's"
+  - periode: Été 2024
+    titre: "Homme de chambre, hôtel Ibis Valence"
+  - periode: 2021 – 2024
+    titre: Soutien scolaire
+    detail: "Mathématiques pour des élèves de 3e et de 2de (2021 – 2022), puis soutien hebdomadaire au lycée Camille Vernet (2023 – 2024)"
+emplois_conclusion: Ces emplois m'ont appris la rigueur, le travail en équipe et le contact avec le public.
+
+a_venir_titre: À venir
+a_venir:
+  - periode: 15.03 → 04.06.2027
+    titre: Stage de fin de 2e année
+  - periode: Sept. 2027
+    titre: "Alternance, 3e année de BUT"
+
+# Page détaillée d'un stage (/parcours/<nom>)
+page_stage:
+  retour: Parcours
+  regard: Le stage en un regard
+  ressources: Ressources
+  galerie: Captures de CheckCI
+  voir_projet: Voir le projet
+  fiche: { periode: Dates, lieu: Lieu, structure: Structure }
+  # Captures préparées (barre d'adresse retirée). Affichées seulement si « captures: true »
+  # dans le fichier du stage ET si les fichiers sont dans src/assets/stage/.
+  captures:
+    - { fichier: checkci-accueil.webp, alt: "Page d'accueil de CheckCI avec le logo de l'ARTCI et le bouton Se connecter.", legende: Accueil }
+    - { fichier: checkci-connexion.webp, alt: "Formulaire de connexion de CheckCI : e-mail et mot de passe.", legende: Connexion }

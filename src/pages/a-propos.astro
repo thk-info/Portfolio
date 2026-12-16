@@ -1,0 +1,212 @@
+---
+// Page À propos : la personne.
+// A. Qui je suis · B. Ma personnalité · C. Mes dessins (si le dossier n'est pas vide)
+// · D. Ce que je peux apporter.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import EnTetePage from '../components/EnTetePage.astro';
+import d from '../data/a-propos.yaml';
+import { lien, md } from '../lib/outils';
+
+// Photo : chargée seulement si un nom de fichier est indiqué dans a-propos.yaml.
+const photos = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp}');
+const charge = d.photo ? photos[`../assets/photos/${d.photo}`] : undefined;
+const photo = charge ? (await charge()).default : undefined;
+
+// Dessins : toutes les images de src/assets/dessins/ (voir « npm run dessins »).
+const fichiersDessins = import.meta.glob<{ default: ImageMetadata }>('../assets/dessins/*.{jpg,jpeg,png,webp}', { eager: true });
+const dessins = Object.entries(fichiersDessins)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([chemin, m]) => ({ src: m.default, nom: chemin.split('/').pop()!.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ') }));
+
+const p = d.personnalite;
+const pct = (v: number) => `${v} %`;
+---
+<Base titre={d.titre}>
+  <EnTetePage titre={d.titre} />
+
+  <!-- A. Qui je suis -->
+  <section class="conteneur grille-2 bloc" aria-labelledby="a-qui">
+    <div class="prose apparition">
+      <h2 id="a-qui" class="etiquette-mono sous-titre">{d.qui_suis_je_titre}</h2>
+      {d.qui_suis_je.map((t: string) => <p class="texte" set:html={md(t, 'a-propos')} />)}
+      <p class="phrase">{d.phrase}</p>
+      <h3 class="etiquette-mono sous-titre valeurs-titre">{d.valeurs_titre}</h3>
+      <dl class="valeurs">
+        {d.valeurs.map((v: { nom: string; detail: string }) => <div><dt>{v.nom}</dt><dd>{v.detail}</dd></div>)}
+      </dl>
+    </div>
+    <figure class="photo apparition">
+      {photo ? (
+        <Image src={photo} alt={d.photo_alt} widths={[400, 700, 824]} sizes="(min-width: 56rem) 30rem, 80vw" />
+      ) : (
+        <div class="photo-reservee" role="img" aria-label={d.photo_reservee}>
+          <span class="etiquette-mono">{d.photo_reservee}</span>
+        </div>
+      )}
+    </figure>
+  </section>
+
+  <!-- B. Ma personnalité -->
+  <section class="section fond-points" aria-labelledby="a-perso">
+    <div class="conteneur apparition">
+      <h2 id="a-perso" class="titre">{p.titre}</h2>
+      <div class="type">
+        <p class="type-code">{p.type}</p>
+        <p class="type-nom">« {p.type_nom} » <span class="etiquette-mono">· rôle {p.role}</span></p>
+      </div>
+
+      <div class="perso-grille">
+        <div>
+          <h3 class="etiquette-mono sous-titre">{p.traits_titre}</h3>
+          <ul class="echelles">
+            {p.traits.map((t: { gauche: string; droite: string; valeur: number }) => (
+              <li>
+                <div class="echelle-legende">
+                  <span><strong>{pct(t.valeur)}</strong> {t.gauche}</span>
+                  <span class="oppose">{t.droite}</span>
+                </div>
+                <div class="piste" role="img" aria-label={`${t.valeur} % ${t.gauche}, ${100 - t.valeur} % ${t.droite}`}>
+                  <span class="rempli" style={`width:${t.valeur}%`}></span>
+                  <span class="repere" style={`left:${t.valeur}%`}></span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
+          <h3 class="etiquette-mono sous-titre">{p.forces_titre}</h3>
+          <ul class="forces">
+            {p.forces.map((f: { nom: string; valeur: number }) => (
+              <li>
+                <span class="force-nom">{f.nom}</span>
+                <span class="piste fine" role="img" aria-label={`${f.nom} : ${f.valeur} %`}><span class="rempli" style={`width:${f.valeur}%`}></span></span>
+                <span class="force-val">{pct(f.valeur)}</span>
+              </li>
+            ))}
+          </ul>
+          <h3 class="etiquette-mono sous-titre riasec-titre">{p.riasec_titre}</h3>
+          <p class="riasec">
+            {p.riasec.map((r: { lettre: string; nom: string }, i: number) => (
+              <>{i > 0 && <span class="sep" aria-hidden="true">·</span>}<span><b>{r.lettre}</b> {r.nom}</span></>
+            ))}
+          </p>
+        </div>
+      </div>
+      <p class="source etiquette-mono">Source : {p.source}</p>
+    </div>
+  </section>
+
+  <!-- C. Mes dessins (masqué tant qu'il n'y a aucune image) -->
+  {dessins.length > 0 && (
+    <section class="section" aria-labelledby="a-dessins">
+      <div class="conteneur apparition">
+        <h2 id="a-dessins" class="titre">{d.dessins_titre}</h2>
+        <p class="texte">{d.dessins_texte}</p>
+        <ul class="galerie">
+          {dessins.map((g) => (
+            <li><Image src={g.src} alt={`Dessin de Himad Touré : ${g.nom}`} widths={[400, 800]} sizes="(min-width: 56rem) 22rem, 90vw" loading="lazy" /></li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  )}
+
+  <!-- D. Ce que je peux apporter -->
+  <section class="section apport-section" aria-labelledby="a-apport">
+    <div class="conteneur apparition">
+      <h2 id="a-apport" class="titre">{d.apport_titre}</h2>
+      <p class="texte intro">{d.apport_intro}</p>
+      <ol class="apport">
+        {d.apport.map((a: any, i: number) => (
+          <li>
+            <span class="num etiquette-mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <div class="apport-texte">
+              <p class="apport-titre">{a.texte}</p>
+              <p class="apport-detail etiquette-mono">{a.detail}</p>
+            </div>
+            <a class="preuve" href={lien(a.lien)}>{a.preuve} <span aria-hidden="true">&gt;&gt;</span></a>
+          </li>
+        ))}
+      </ol>
+      <a class="voir" href={lien('/projets')}>{d.apport_lien} <span aria-hidden="true">&gt;&gt;</span></a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .bloc { padding-bottom: var(--esp-6); }
+  .sous-titre { margin: 0 0 var(--esp-4); }
+  .texte { font-weight: 300; font-size: clamp(1.05rem, 1.3vw, 1.15rem); line-height: 1.7; max-width: 40rem; }
+  /* Phrase mise en valeur dans le texte (sans changer les mots) */
+  .texte :global(strong) { color: var(--blanc); font-weight: 500; }
+  .phrase {
+    margin: var(--esp-5) 0; padding-left: 1rem; border-left: 2px solid var(--accent);
+    color: var(--blanc); font-style: italic; font-weight: 500; font-size: clamp(1.1rem, 1.6vw, 1.3rem); line-height: 1.5;
+  }
+  .valeurs-titre { margin-top: var(--esp-5); }
+  .valeurs { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: var(--esp-3) var(--esp-4); }
+  .valeurs div { border-top: 1px solid var(--filet); padding-top: 0.6rem; }
+  .valeurs dt { color: var(--blanc); font-weight: 500; }
+  .valeurs dd { margin: 0.15rem 0 0; color: var(--texte-2); font-weight: 300; font-size: 0.95rem; }
+
+  /* Photo (avatar détouré) sur un halo gris clair */
+  .photo { margin: 0; position: relative; isolation: isolate; width: 100%; max-width: min(24rem, 70vw); justify-self: center; align-self: center; }
+  .photo::before {
+    content: ''; position: absolute; inset: -8% 0; z-index: -1; pointer-events: none;
+    background: radial-gradient(closest-side, rgb(255 255 255 / 0.08), transparent);
+  }
+  .photo :global(img) { width: 100%; height: auto; }
+  /* Grand écran : l'avatar reste à côté du texte pendant la lecture */
+  @media (min-width: 56rem) { .photo { position: sticky; top: calc(var(--hauteur-nav) + 2rem); align-self: start; } }
+  .photo-reservee { aspect-ratio: 4 / 5; display: grid; place-items: center; border: 1px dashed #3a3a3a; border-radius: var(--rayon); }
+  .photo-reservee span { color: var(--texte-3); }
+
+  /* B. Personnalité */
+  .type { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1.25rem; margin-bottom: var(--esp-5); }
+  .type-code { margin: 0; color: var(--accent); font-family: var(--police-mono); font-size: clamp(2rem, 4vw, 3rem); letter-spacing: 0.08em; }
+  .type-nom { margin: 0; color: var(--blanc); font-size: clamp(1.15rem, 2vw, 1.5rem); font-weight: 500; }
+  .perso-grille { display: grid; gap: var(--esp-5); }
+  @media (min-width: 56rem) { .perso-grille { grid-template-columns: 1fr 1fr; gap: clamp(3rem, 6vw, 6rem); } }
+  .echelles, .forces { list-style: none; padding: 0; margin: 0; }
+  .echelles li { margin: 0 0 var(--esp-4); }
+  .echelle-legende { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: 0.45rem; font-size: 0.95rem; }
+  .echelle-legende strong { color: var(--blanc); font-weight: 500; }
+  .oppose { color: var(--texte-2); font-family: var(--police-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
+  .piste { position: relative; display: block; height: 3px; background: var(--filet); border-radius: 2px; }
+  .rempli { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 2px; }
+  .repere { position: absolute; top: 50%; width: 9px; height: 9px; border-radius: 50%; background: var(--noir); border: 2px solid var(--accent); transform: translate(-50%, -50%); }
+  .forces li { display: grid; grid-template-columns: 9.5rem 1fr 3rem; align-items: center; gap: 0.9rem; margin: 0 0 1rem; }
+  .force-nom { color: var(--texte); font-size: 0.95rem; }
+  .force-val { color: var(--blanc); font-family: var(--police-mono); font-size: 0.8rem; text-align: right; }
+  .piste.fine { height: 2px; }
+  .riasec-titre { margin-top: var(--esp-5); }
+  .riasec { margin: 0; display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; color: var(--texte); }
+  .riasec b { color: var(--accent); font-family: var(--police-mono); font-weight: 400; }
+  .sep { color: var(--texte-3); }
+  .source { margin: var(--esp-5) 0 0; color: var(--texte-2); }
+
+  /* C. Dessins */
+  .galerie { list-style: none; padding: 0; margin: var(--esp-4) 0 0; display: grid; gap: var(--esp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); }
+  .galerie li { margin: 0; }
+  .galerie :global(img) { width: 100%; height: auto; border: 1px solid var(--filet); border-radius: var(--rayon-bouton); }
+
+  /* D. Apport : lignes fines, preuve à droite */
+  .intro { margin-bottom: var(--esp-4); color: var(--texte-2); }
+  .apport { list-style: none; padding: 0; margin: 0 0 var(--esp-5); border-top: 1px solid var(--filet); max-width: 60rem; }
+  .apport li {
+    display: grid; grid-template-columns: 2.5rem minmax(0, 1fr); gap: 0.25rem 1rem; align-items: baseline;
+    margin: 0; padding-block: 1.1rem; border-bottom: 1px solid var(--filet);
+  }
+  .num { color: var(--accent); }
+  .apport-titre { margin: 0; color: var(--blanc); font-weight: 500; font-size: 1.05rem; }
+  .apport-detail { margin: 0.3rem 0 0; color: var(--texte-2); text-transform: none; letter-spacing: 0.04em; }
+  .preuve { grid-column: 2; color: var(--accent); font-weight: 500; text-decoration: none; font-size: 0.95rem; }
+  .preuve:hover, .voir:hover { color: var(--accent-survol); text-decoration: underline; }
+  @media (min-width: 48rem) {
+    .apport li { grid-template-columns: 2.5rem minmax(0, 1fr) auto; }
+    .preuve { grid-column: 3; white-space: nowrap; }
+  }
+  .voir { color: var(--accent); font-weight: 500; text-decoration: none; }
+
+</style>

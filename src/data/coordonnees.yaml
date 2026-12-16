@@ -1,0 +1,17 @@
+# Coordonnées affichées sur le site.
+# Adresse principale (la même que sur le CV) : pied de page, icônes, Contact et formulaire.
+email: himad.toure@etu.univ-grenoble-alpes.fr
+# Adresse personnelle : affichée en second, sur la page Contact seulement.
+email_perso: himadtoure40@gmail.com
+linkedin: https://www.linkedin.com/in/himad-toure
+linkedin_texte: linkedin.com/in/himad-toure
+github: https://github.com/thk-info
+# Le dépôt GitHub est public : un numéro écrit ici est visible dans le code, même masqué sur le site.
+# Ne le remplir (ex. "+33 7 …") qu'au moment de passer afficher_telephone à true.
+telephone: ""
+afficher_telephone: false   # mettre true pour afficher le numéro sur la page Contact
+localisation: Valence (26), mobile
+
+# CV à télécharger : déposer le fichier dans public/cv/.
+# Tant que le fichier n'existe pas, les boutons « CV » sont masqués.
+cv: /cv/CV_Himad_Toure.pdf

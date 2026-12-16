@@ -1,0 +1,53 @@
+---
+// Page d'un stage, construite comme une page de projet :
+// 01 Le stage en un regard · Contexte · Mes missions · Ce que j'y ai appris
+// · Captures (si autorisées) · Ressources.
+import { getCollection, getEntry, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import PageDetail from '../../components/PageDetail.astro';
+import d from '../../data/parcours.yaml';
+import { lien, nettoyer } from '../../lib/outils';
+
+export async function getStaticPaths() {
+  const stages = await getCollection('stages', ({ data }) => !data.brouillon);
+  return stages.map((stage) => ({ params: { id: stage.id }, props: { stage } }));
+}
+
+const { stage } = Astro.props;
+const s = stage.data;
+const { Content } = await render(stage);
+const t = d.page_stage;
+
+const fiche = [
+  [t.fiche.periode, s.periode],
+  [t.fiche.lieu, s.lieu],
+  [t.fiche.structure, s.structure],
+].filter(([, v]) => v && nettoyer(v, stage.id)) as [string, string][];
+
+// Captures : seulement si l'option est à true (fichiers dans src/assets/stage/).
+const fichiers = import.meta.glob<{ default: ImageMetadata }>('../../assets/stage/*.{webp,png,jpg}');
+const galerie = s.captures
+  ? await Promise.all(
+      t.captures
+        .map((c: { fichier: string; alt: string; legende: string }) => ({ ...c, charge: fichiers[`../../assets/stage/${c.fichier}`] }))
+        .filter((c: any) => c.charge)
+        .map(async (c: any) => ({ src: (await c.charge()).default, alt: c.alt, legende: c.legende })),
+    )
+  : [];
+
+const projet = s.projet_lie ? await getEntry('projets', s.projet_lie) : undefined;
+const ressources = projet && !projet.data.brouillon
+  ? [{ texte: `${t.voir_projet} ${projet.data.titre.split(',')[0]}`, url: lien(`/projets/${projet.id}`), interne: true }]
+  : [];
+---
+<Base titre={s.titre} description={nettoyer(s.resume, stage.id)}>
+  <PageDetail
+    titre={s.titre} type={s.type} chapo={nettoyer(s.resume, stage.id)}
+    retour={{ texte: t.retour, href: lien('/parcours') }}
+    titreRegard={t.regard} titreRessources={t.ressources} titreGalerie={t.galerie}
+    photo={s.photo} photoAlt={s.photo_alt} photoReservee={s.photo_reservee}
+    fiche={fiche} outils={s.outils} galerie={galerie} ressources={ressources}
+  >
+    <Content />
+  </PageDetail>
+</Base>

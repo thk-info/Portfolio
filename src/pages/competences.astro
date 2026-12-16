@@ -1,0 +1,164 @@
+---
+// Page Compétences : une section éditoriale par domaine, dans l'esprit de la page Projets.
+// Deux mises en page (competences.yaml → disposition) :
+//  - editorial : texte et lignes d'un côté, image de l'autre, côtés alternés ;
+//  - bandeau   : image en bandeau avec le titre posé dessus, lignes sur deux colonnes dessous.
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import EnTetePage from '../components/EnTetePage.astro';
+import d from '../data/competences.yaml';
+import { lien, md, nettoyer } from '../lib/outils';
+import { getCollection } from 'astro:content';
+
+// Un lien vers un projet n'est créé que si sa page est publiée.
+const publies = new Set((await getCollection('projets', ({ data }) => !data.brouillon)).map((p) => p.id));
+const images = import.meta.glob<{ default: ImageMetadata }>('../assets/**/*.{jpg,jpeg,png,webp}', { eager: true });
+const image = (chemin?: string) => (chemin ? images[`../assets/${chemin}`]?.default : undefined);
+const disposition = d.disposition === 'bandeau' ? 'bandeau' : 'editorial';
+const langues = nettoyer(d.langues, 'competences');
+---
+<Base titre={d.titre}>
+  <EnTetePage titre={d.titre}>
+    <p class="chapo">{d.introduction}</p>
+  </EnTetePage>
+
+  {d.domaines.map((dom: any, i: number) => {
+    const img = image(dom.image);
+    const id = `domaine-${i + 1}`;
+    const entete = (
+      <>
+        <p class="etiquette-mono">{String(i + 1).padStart(2, '0')} · <span class="niveau">{dom.niveau}</span></p>
+        <h2 id={id} class="titre-domaine"><span class="fort">{dom.nom}</span> {dom.suite}</h2>
+        <p class="phrase">{dom.phrase}</p>
+      </>
+    );
+    const lignes = (
+      <ul class="lignes">
+        {dom.lignes.map((l: any) => (
+          <li>
+            <span class="ligne-texte">{l.texte}</span>
+            {l.lien && publies.has(l.lien) ? (
+              <a class="preuve" href={lien(`/projets/${l.lien}`)}>{l.preuve} <span aria-hidden="true">&gt;&gt;</span></a>
+            ) : (
+              <span class="preuve sans-lien">{l.preuve}</span>
+            )}
+          </li>
+        ))}
+      </ul>
+    );
+    return (
+      <section class:list={['domaine', disposition, { inverse: i % 2 === 1, 'sans-image': !img }]} aria-labelledby={id}>
+        {disposition === 'bandeau' ? (
+          <div class="conteneur apparition">
+            {img ? (
+              <div class="scene">
+                <Image src={img} alt={dom.image_alt ?? ''} widths={[640, 1000, 1400]} sizes="(min-width: 72rem) 72rem, 100vw" loading="lazy" />
+                <div class="scene-texte">{entete}</div>
+              </div>
+            ) : (
+              <div class="scene-texte seul">{entete}</div>
+            )}
+            {lignes}
+          </div>
+        ) : (
+          <div class="conteneur grille apparition">
+            <div class="texte">{entete}{lignes}</div>
+            {img && (
+              <div class="image">
+                <Image src={img} alt={dom.image_alt ?? ''} widths={[640, 1000]} sizes="(min-width: 64rem) 34rem, 100vw" loading="lazy" />
+              </div>
+            )}
+          </div>
+        )}
+      </section>
+    );
+  })}
+
+  <section class="section complement">
+    <div class="conteneur">
+      <h2 class="titre">{d.outils_titre}</h2>
+      <dl class="fiche outils apparition">
+        {d.outils.map((o: any) => <div><dt>{o.categorie}</dt><dd>{o.liste}</dd></div>)}
+      </dl>
+      <div class="grille-2 bas apparition">
+        <div>
+          <h2 class="etiquette-mono sous-titre">{d.savoir_etre_titre}</h2>
+          <p class="texte-doux">{d.savoir_etre}</p>
+        </div>
+        {langues && (
+          <div>
+            <h2 class="etiquette-mono sous-titre">{d.langues_titre}</h2>
+            <p class="texte-doux" set:html={md(d.langues, 'competences')} />
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .domaine { padding-block: clamp(3.5rem, 9vw, 7.5rem); border-top: 1px solid var(--filet); }
+  .domaine:nth-of-type(odd) { background: var(--noir-1); }
+
+  .niveau { color: var(--accent); }
+  .titre-domaine {
+    margin: 0.75rem 0 1rem; color: var(--texte-2);
+    font-weight: 800; font-style: italic; text-transform: uppercase; letter-spacing: -0.02em; line-height: 1.02;
+    font-size: clamp(1.8rem, 3.6vw, 3rem);
+  }
+  .titre-domaine .fort { color: var(--blanc); }
+  .phrase { margin: 0 0 var(--esp-5); max-width: 32rem; color: var(--texte); font-weight: 300; font-size: clamp(1.05rem, 1.3vw, 1.15rem); line-height: 1.65; }
+
+  /* Compétences : lignes fines et espacées, preuve à droite */
+  .lignes { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--filet); }
+  .lignes li {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 0.3rem 1.5rem;
+    margin: 0; padding-block: 1.05rem; border-bottom: 1px solid var(--filet);
+  }
+  .ligne-texte { color: var(--blanc); font-weight: 400; }
+  @media (max-width: 40rem) { .lignes li { flex-direction: column; align-items: flex-start; } }
+  .preuve { font-size: 0.9rem; font-weight: 500; text-decoration: none; color: var(--accent); white-space: nowrap; }
+  .preuve:hover { color: var(--accent-survol); text-decoration: underline; }
+  .sans-lien { color: var(--texte-2); font-weight: 400; font-family: var(--police-mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  .image :global(img), .scene :global(img) { width: 100%; height: auto; display: block; border-radius: var(--rayon); }
+
+  /* --- Version « editorial » : texte d'un côté, image de l'autre --- */
+  .grille { display: grid; gap: var(--esp-5); align-items: center; }
+  .image :global(img) {
+    -webkit-mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 65%, transparent 100%);
+            mask-image: radial-gradient(ellipse 60% 60% at 50% 50%, #000 65%, transparent 100%);
+  }
+  @media (min-width: 64rem) {
+    .editorial .grille { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(3rem, 6vw, 6rem); }
+    .editorial.inverse .grille { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+    .editorial.inverse .texte { order: 2; }
+    .editorial.sans-image .grille { grid-template-columns: minmax(0, 46rem); }
+  }
+
+  /* --- Version « bandeau » : image large, titre posé dessus --- */
+  .scene { position: relative; margin-bottom: var(--esp-5); }
+  .scene :global(img) {
+    aspect-ratio: 21 / 8; object-fit: cover;
+    -webkit-mask-image: linear-gradient(90deg, #000 40%, rgb(0 0 0 / 0.35));
+            mask-image: linear-gradient(90deg, #000 40%, rgb(0 0 0 / 0.35));
+  }
+  .scene-texte.seul { margin-bottom: var(--esp-2); }
+  @media (min-width: 56rem) {
+    .scene-texte:not(.seul) {
+      position: absolute; inset: auto auto 0 0; padding: clamp(1.5rem, 3vw, 2.5rem); max-width: 34rem;
+      background: linear-gradient(90deg, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.55) 70%, transparent);
+    }
+    .scene-texte:not(.seul) .phrase { margin-bottom: 0; }
+    .bandeau .lignes { display: grid; grid-template-columns: 1fr 1fr; column-gap: clamp(2rem, 5vw, 4rem); border-top: 0; }
+    .bandeau .lignes li:nth-child(-n+2) { border-top: 1px solid var(--filet); }
+  }
+  @media (max-width: 55.99rem) { .scene-texte:not(.seul) { margin-top: var(--esp-4); } }
+
+  /* Outils, savoir-être, langues */
+  .complement { border-top: 1px solid var(--filet); }
+  .outils { max-width: 52rem; }
+  .bas { margin-top: var(--esp-6); }
+  .sous-titre { margin: 0 0 var(--esp-3); }
+  .texte-doux { color: var(--texte); font-weight: 300; max-width: 34rem; }
+</style>

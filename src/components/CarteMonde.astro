@@ -1,0 +1,182 @@
+---
+// Carte du monde lumineuse (section Bienvenue de l'accueil).
+// Projection « Natural Earth » (bords arrondis), côtes vert fluo avec halo, lumières de villes
+// en points, et deux orbites fines où glisse un petit point. Dessin maison en <canvas>, sans bibliothèque.
+// Données : public/globe/terre.json (Natural Earth 1:110m, domaine public, « npm run terre »).
+// Décoratif (aria-hidden). Les orbites restent immobiles si l'utilisateur demande moins d'animations.
+import { lien } from '../lib/outils';
+---
+<div class="carte-monde" aria-hidden="true" data-terre={lien('/globe/terre.json')}>
+  <canvas></canvas>
+</div>
+
+<style>
+  .carte-monde { position: relative; width: 100%; aspect-ratio: 1.75; }
+  .carte-monde canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+</style>
+
+<script>
+  const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const V = '220, 243, 62';
+  const vert = (a: number) => `rgba(${V}, ${a})`;
+
+  // Projection Natural Earth I (coordonnées en radians → plan)
+  const projNE = (l: number, p: number): [number, number] => {
+    const p2 = p * p, p4 = p2 * p2;
+    return [
+      l * (0.8707 - 0.131979 * p2 + p4 * (-0.013791 + p4 * (0.003971 * p2 - 0.001529 * p4))),
+      p * (1.007226 + p2 * (0.015085 + p4 * (-0.044475 + 0.028874 * p2 - 0.005916 * p4))),
+    ];
+  };
+  const XMAX = projNE(Math.PI, 0)[0], YMAX = projNE(0, Math.PI / 2)[1];
+
+  // Générateur pseudo-aléatoire stable : les « lumières » restent à la même place à chaque visite
+  const aleatoire = (graine: number) => () => ((graine = (graine * 16807) % 2147483647) - 1) / 2147483646;
+
+  document.querySelectorAll<HTMLElement>('.carte-monde').forEach((boite) => {
+    const canvas = boite.querySelector('canvas')!;
+    const ctx = canvas.getContext('2d')!;
+    const fond = document.createElement('canvas'); // la carte, dessinée une seule fois
+    let anneaux: number[][][] | null = null;
+    let W = 0, H = 0, echelle = 0, cx = 0, cy = 0;
+
+    const vers = (lon: number, lat: number): [number, number] => {
+      const [x, y] = projNE((lon * Math.PI) / 180, (lat * Math.PI) / 180);
+      return [cx + x * echelle, cy - y * echelle];
+    };
+
+    const contourDuMonde = (g: CanvasRenderingContext2D) => {
+      g.beginPath();
+      for (let la = -90; la <= 90; la += 2) { const [x, y] = vers(-180, la); if (la === -90) g.moveTo(x, y); else g.lineTo(x, y); }
+      for (let la = 90; la >= -90; la -= 2) { const [x, y] = vers(180, la); g.lineTo(x, y); }
+      g.closePath();
+    };
+
+    // Chemin des terres (longitudes rendues continues, puis dessinées à -360 / 0 / +360 et découpées par le contour)
+    const cheminTerres = () => {
+      const chemin = new Path2D();
+      for (const anneau of anneaux!) {
+        const pts: number[][] = []; let dec = 0;
+        anneau.forEach(([lo, la], k) => {
+          if (k) { const d = lo - anneau[k - 1][0]; if (d > 180) dec -= 360; else if (d < -180) dec += 360; }
+          pts.push([lo + dec, la]);
+        });
+        for (const s of [-360, 0, 360]) {
+          pts.forEach(([lo, la], k) => {
+            const [x, y] = vers(Math.max(-540, Math.min(540, lo + s)), la);
+            if (k) chemin.lineTo(x, y); else chemin.moveTo(x, y);
+          });
+          chemin.closePath();
+        }
+      }
+      return chemin;
+    };
+
+    const preparer = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = Math.round(boite.clientWidth * dpr); H = Math.round(boite.clientHeight * dpr);
+      if (!W || !H || !anneaux) return false;
+      canvas.width = fond.width = W; canvas.height = fond.height = H;
+      echelle = Math.min((W * 0.94) / (2 * XMAX), (H * 0.86) / (2 * YMAX));
+      cx = W / 2; cy = H / 2;
+      const g = fond.getContext('2d')!;
+      g.clearRect(0, 0, W, H);
+
+      // Lueur de fond, très douce
+      // (ellipse qui s'éteint avant les bords du canvas : aucun rectangle visible)
+      g.save(); g.translate(cx, cy); g.scale(1, H / W);
+      const lueur = g.createRadialGradient(0, 0, 0, 0, 0, W * 0.48);
+      lueur.addColorStop(0, vert(0.08)); lueur.addColorStop(1, vert(0));
+      g.fillStyle = lueur; g.fillRect(-W / 2, -W / 2, W, W);
+      g.restore();
+
+      g.save();
+      contourDuMonde(g); g.clip();
+
+      // Terres : intérieur sombre teinté de vert
+      const terres = cheminTerres();
+      g.fillStyle = 'rgba(48, 60, 10, 0.95)'; g.fill(terres);
+      // Léger dégradé lumineux à l'intérieur des terres
+      g.save(); g.clip(terres);
+      g.shadowColor = vert(0.6); g.shadowBlur = Math.max(8, W / 80);
+      g.strokeStyle = vert(0.35); g.lineWidth = Math.max(2, W / 260); g.stroke(terres);
+      g.restore();
+
+      // Lumières de villes : points semés dans les terres (plus denses dans l'hémisphère nord)
+      const hasard = aleatoire(20261214);
+      const n = Math.round((W * H) / 260);
+      for (let i = 0; i < n; i++) {
+        const lon = -180 + hasard() * 360, lat = -56 + hasard() * 128;
+        const [x, y] = vers(lon, lat);
+        if (!g.isPointInPath(terres, x, y)) continue;
+        if (lat < 0 && hasard() < 0.45) continue;
+        const fort = hasard() < 0.14;
+        const r = (fort ? 1.5 : 0.8) * (W / 1400 + 0.5);
+        g.fillStyle = fort ? 'rgba(245, 255, 190, 0.95)' : vert(0.4 + hasard() * 0.45);
+        g.beginPath(); g.arc(x, y, r, 0, 2 * Math.PI); g.fill();
+      }
+
+      // Côtes lumineuses : un halo large puis un trait net
+      g.shadowColor = vert(1); g.shadowBlur = Math.max(8, W / 90);
+      g.strokeStyle = vert(0.95); g.lineWidth = Math.max(1.2, W / 700); g.lineJoin = 'round';
+      g.stroke(terres);
+      g.stroke(terres);
+      g.shadowBlur = 0;
+      g.strokeStyle = 'rgba(240, 255, 160, 0.95)'; g.lineWidth = Math.max(0.6, W / 1800);
+      g.stroke(terres);
+      g.restore();
+
+      // Le bas de la carte (Antarctique) s'efface dans le noir, comme sur la maquette
+      g.save();
+      g.globalCompositeOperation = 'destination-out';
+      const fondu = g.createLinearGradient(0, cy + YMAX * echelle * 0.62, 0, cy + YMAX * echelle * 1.02); // à partir de ~55° S
+      fondu.addColorStop(0, 'rgba(0, 0, 0, 0)'); fondu.addColorStop(0.35, 'rgba(0, 0, 0, 0.9)'); fondu.addColorStop(1, 'rgba(0, 0, 0, 1)');
+      g.fillStyle = fondu; g.fillRect(0, 0, W, H);
+      g.restore();
+      return true;
+    };
+
+    // Deux orbites (ellipses inclinées) avec un point qui glisse dessus
+    const orbites = [
+      { rx: 0.52, ry: 0.2, rot: -0.32, vitesse: 1 / 38, phase: 0.1 },
+      { rx: 0.47, ry: 0.32, rot: 0.18, vitesse: -1 / 52, phase: 0.6 },
+    ];
+    let t0 = 0, enCours = false, visible = true;
+    const dessiner = (t: number) => {
+      if (!W && !preparer()) return;
+      ctx.clearRect(0, 0, W, H);
+      ctx.drawImage(fond, 0, 0);
+      const s = (t - t0) / 1000;
+      for (const o of orbites) {
+        ctx.save();
+        ctx.translate(cx, cy); ctx.rotate(o.rot);
+        ctx.strokeStyle = vert(0.28); ctx.lineWidth = Math.max(1, W / 1400);
+        ctx.beginPath(); ctx.ellipse(0, 0, W * o.rx, H * o.ry, 0, 0, 2 * Math.PI); ctx.stroke();
+        const a = (o.phase + (calme.matches ? 0 : s * o.vitesse)) * 2 * Math.PI;
+        const px = W * o.rx * Math.cos(a), py = H * o.ry * Math.sin(a);
+        ctx.shadowColor = vert(1); ctx.shadowBlur = W / 160;
+        ctx.fillStyle = vert(1); ctx.beginPath(); ctx.arc(px, py, Math.max(2, W / 450), 0, 2 * Math.PI); ctx.fill();
+        ctx.restore();
+      }
+    };
+    const boucle = (t: number) => {
+      if (!t0) t0 = t;
+      dessiner(t);
+      if (!calme.matches && visible) requestAnimationFrame(boucle); else enCours = false;
+    };
+    const demarrer = () => {
+      if (!anneaux) return;
+      if (calme.matches) { dessiner(0); return; }
+      if (!enCours && visible) { enCours = true; requestAnimationFrame(boucle); }
+    };
+
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; if (visible) demarrer(); }).observe(boite);
+    new ResizeObserver(() => { W = 0; if (calme.matches) dessiner(0); }).observe(boite);
+    calme.addEventListener('change', demarrer);
+
+    fetch(boite.dataset.terre!)
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((d) => { anneaux = d; W = 0; demarrer(); if (calme.matches) dessiner(0); })
+      .catch(() => { boite.style.display = 'none'; });
+  });
+</script>

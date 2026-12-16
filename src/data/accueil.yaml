@@ -1,0 +1,94 @@
+# Page 1 — Accueil
+nom: Himad Touré
+sous_titre: "**Étudiant en Réseaux & Télécommunications · parcours Cybersécurité** IUT de Valence"
+accroche: Je construis des réseaux, et j'apprends à les défendre.
+
+disponible_titre: "Disponible pour :"
+disponible:
+  - un **stage** du **15 mars au 4 juin 2027** ;
+  - une **alternance** pour ma 3e année de BUT, à partir de **septembre 2027**.
+
+domaines: Administration réseau · Systèmes · Cybersécurité — Valence, Paris ou ailleurs.
+
+boutons:
+  projets: Découvrir mes projets
+  cv: Télécharger mon CV
+  contact: Me contacter
+
+en_bref_titre: En bref
+en_bref:
+  - 1 stage en entreprise, à l'ARTCI (Abidjan)
+  - 13 projets universitaires, du réseau à la radio
+  - "2 langues : français, anglais"
+
+photo_alt: Himad Touré en salle réseau de l'IUT, un combiné téléphonique à l'oreille, devant des baies d'équipements et des téléphones IP.
+
+# --- Refonte : haut de l'accueil (disposition du nom façon « prénom creux / nom plein ») ---
+hero:
+  prenom: Himad
+  nom: Touré
+  # Photo détourée (fond transparent), en noir et blanc, cadrée de la taille à la tête.
+  # Tant que ce fichier n'existe pas dans public/, un emplacement réservé s'affiche.
+  photo: /images/moi-detoure.webp          # photo détourée (fond transparent)
+  photo_petite: /images/moi-detoure-480.webp
+  photo_alt: Himad Touré en noir et blanc, souriant, un ordinateur portable ouvert dans les mains.
+  # Images de décor, en arrière-plan. true = affichée, false = masquée.
+  decor:
+    antenne: true                          # antenne télécom derrière « TOURÉ »
+    antenne_image: /images/accueil-antenne.webp
+    switch: false                          # switch à gauche de « HIMAD » (photo à fournir)
+    switch_image: /images/accueil-switch.webp
+  etiquette: BUT R&T · IUT de Valence
+  titre: Réseaux, télécoms et cybersécurité
+  ligne: Étudiant en 2e année, parcours Cybersécurité
+  bouton_cv: Télécharger mon CV
+  fiche_titre: Disponibilité
+  # « note » : petite ligne grise sous la valeur (facultative).
+  fiche:
+    - { libelle: Stage, valeur: "15.03 → 04.06.2027", note: Stage de 3 mois }
+    - { libelle: Alternance, valeur: Dès septembre 2027, note: Pour poursuivre mon parcours professionnel }
+    - { libelle: Lieu, valeur: Valence · Paris }
+  liens_libelle: Liens
+
+# Section sous le premier écran (de haut en bas) :
+# BIENVENUE en grand → accroche, texte et liens (avec le globe) → banderole → citation en image.
+bienvenue:
+  titre: Bienvenue
+  # Le titre en deux couleurs : première partie en blanc, seconde en vert.
+  titre_blanc: Bien
+  titre_vert: venue
+  # Visuel à droite du texte : « carte » (carte du monde lumineuse) ou « globe » (globe qui tourne).
+  visuel: carte
+  # Banderole blanc cassé : « defilante » (projet en cours, texte qui défile en boucle),
+  # « chiffres » (nombre de stages et de projets) ou false (masquée).
+  banderole: defilante
+  # Texte défilant : ce que je fais en ce moment, en quelques mots. Une ligne = un élément.
+  en_ce_moment:
+    etiquette: En ce moment
+    projet: GameRoom Controller
+    points:
+      - Gestion automatique des postes d'une salle de jeux
+      - Session lancée depuis une application
+      - Un objet connecté décompte le temps
+      - Alerte 5 minutes avant la fin
+      - Blocage automatique du poste
+      - Historique en base de données
+  accroche: Derrière les réseaux, il y a un parcours.
+  texte: À travers ce portfolio, je vous invite à découvrir mon parcours, mes projets en réseaux et en cybersécurité, mes compétences et les expériences qui me font progresser.
+  liens:
+    - { texte: Découvrir mes projets, page: /projets }
+    - { texte: Qui suis-je, page: /a-propos }
+
+  # Version « chiffres » de la banderole : les nombres se calculent tout seuls (fichiers publiés, sans les brouillons).
+  #   source : stages (src/content/stages/), projets (src/content/projets/),
+  #            ou « fixe » avec une « valeur » écrite à la main.
+  #   afficher: false = colonne prête mais masquée.
+  chiffres:
+    - { libelle: Stage, pluriel: Stages, source: stages }
+    - { libelle: Projet, pluriel: Projets, source: projets }
+    - { libelle: Certification, pluriel: Certifications, source: fixe, valeur: 0, afficher: false }
+
+  # Citation en image (avatar avec la bulle). La citation complète est dans le texte alternatif.
+  citation_image: citation.webp   # dans src/assets/accueil/
+  citation_alt: "Avatar de Himad Touré, l'index levé, avec une bulle qui dit : « TU DORS ?? UN PEU DE SOMMEIL !! UN PEU DE PARESSE !! UN PEU DE FACILITÉ !! ET L'ÉCHEC TE SURPRENDRA !! DORS !!! »"
+  citation_legende: Voici la phrase qui me permet de me réveiller chaque matin.
