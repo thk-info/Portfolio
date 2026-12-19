@@ -35,6 +35,8 @@ const canonique = new URL(Astro.url.pathname, Astro.site);
     <meta property="og:type" content="website" />
     <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/favicon.svg`} />
     <script is:inline>document.documentElement.classList.add('js');</script>
+    {/* Compteur de visites GoatCounter (sans cookies), seulement sur le site en ligne. Tableau de bord : https://himad-toure.goatcounter.com */}
+    {import.meta.env.PROD && <script is:inline data-goatcounter="https://himad-toure.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>}
   </head>
   <body>
     <a class="lien-evitement" href="#contenu">Aller au contenu</a>
