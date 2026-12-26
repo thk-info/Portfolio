@@ -32,20 +32,18 @@ homelab:
   bandeau: homelab-terminal.webp
   bandeau_alt: "Mains gantées sur un clavier, devant un écran qui affiche un terminal."
 
-  # Formulaire « Proposer un projet », envoyé par e-mail grâce à FormSubmit (formsubmit.co, gratuit, sans compte).
+  # Formulaire « Proposer un projet », envoyé sur Telegram par un relais Cloudflare Worker (gratuit).
   # ACTIVATION, une seule fois : remplir le formulaire soi-même, puis cliquer sur le lien reçu par e-mail.
   formulaire:
     titre: Proposer un projet
     intro: Vous avez une idée, un besoin ou un projet à faire avancer ensemble ? Décrivez-le-moi en quelques lignes.
-    # Code FormSubmit lié à himadtoure40@gmail.com : il remplace l'adresse dans le formulaire.
-    # Vide = adresse principale de coordonnees.yaml (à activer aussi chez FormSubmit).
-    destinataire: 5a11b3c5c29d15692635cc1d78bf5a68
-    objet: Proposition de projet
+    # Adresse du relais. La clé du bot Telegram reste dans Cloudflare, jamais ici.
+    relais: https://portfolio-contact.himad-toure.workers.dev/
     champs: { nom: Votre nom, email: Votre e-mail, type: Type de projet, projet: Votre projet }
     types: [Réseau, Cybersécurité, Développement, Radio et télécoms, Autre]
     exemple: Le besoin, le contexte, les délais…
     bouton: Envoyer
-    envoi: Envoi en cours… Cela peut prendre une minute, gardez la page ouverte.
+    envoi: Envoi en cours…
     succes: Merci, votre message est envoyé. Je vous réponds par e-mail.
     echec: "L'envoi n'a pas fonctionné. Votre texte est toujours là : écrivez-moi à"
-    aide: Votre message m'est transmis par e-mail via FormSubmit, qui le conserve 30 jours.
+    aide: Votre message m'arrive sur Telegram, par un relais hébergé chez Cloudflare.

@@ -1,22 +1,18 @@
 ---
-// Formulaire « Proposer un projet » (page Homelab). Le site est statique : c'est FormSubmit
-// (formsubmit.co) qui transmet le message par e-mail. Réglages : pages.yaml → homelab.formulaire.
+// Formulaire « Proposer un projet » (page Homelab). Le site est statique : un relais
+// (Cloudflare Worker) garde la clé du bot et transmet le message sur Telegram. Réglages : pages.yaml → homelab.formulaire.
 import pages from '../data/pages.yaml';
 import coord from '../data/coordonnees.yaml';
 
 const f = pages.homelab.formulaire;
-const cible = f.destinataire || coord.email;
 ---
 <div class="proposer">
   <h2 id="proposer" class="titre">{f.titre}</h2>
   <p class="intro">{f.intro}</p>
   <form
-    action={`https://formsubmit.co/${cible}`} method="post"
-    data-ajax={`https://formsubmit.co/ajax/${cible}`} data-email={coord.email}
+    action={f.relais} method="post" data-ajax={f.relais} data-email={coord.email}
     data-envoi={f.envoi} data-succes={f.succes} data-echec={f.echec}
   >
-    <input type="hidden" name="_subject" value={f.objet} />
-    <input type="hidden" name="_template" value="table" />
     {/* Piège à robots : champ invisible, les messages où il est rempli sont ignorés */}
     <input type="text" name="_honey" class="piege" tabindex="-1" autocomplete="off" aria-hidden="true" />
     <div class="duo">
@@ -58,7 +54,7 @@ const cible = f.destinataire || coord.email;
 </style>
 
 <script>
-  // Envoi sans quitter la page. Sans JavaScript, le formulaire part quand même (page de FormSubmit).
+  // Envoi sans quitter la page. Sans JavaScript, le formulaire part quand même (réponse du relais).
   document.querySelectorAll<HTMLFormElement>('form[data-ajax]').forEach((form) => {
     const etat = form.querySelector<HTMLElement>('.etat')!;
     const bouton = form.querySelector<HTMLButtonElement>('button')!;
@@ -66,8 +62,6 @@ const cible = f.destinataire || coord.email;
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       const donnees = Object.fromEntries(new FormData(form)) as Record<string, string>;
-      donnees._subject = `${donnees._subject} : ${donnees.type}`;
-      donnees._url = window.location.href; // adresse complète, demandée par FormSubmit
       bouton.disabled = true;
       etat.className = 'etat';
       etat.textContent = envoi;
@@ -76,7 +70,7 @@ const cible = f.destinataire || coord.email;
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
           body: JSON.stringify(donnees),
-          signal: AbortSignal.timeout(90000), // FormSubmit met parfois près d’une minute à répondre
+          signal: AbortSignal.timeout(20000),
         });
         const json = await rep.json();
         if (!rep.ok || String(json.success) !== 'true') throw new Error(json.message);
@@ -84,11 +78,11 @@ const cible = f.destinataire || coord.email;
         etat.classList.add('ok');
         etat.textContent = succes;
       } catch (erreur) {
-        console.warn('FormSubmit :', erreur);
+        console.warn('Relais :', erreur);
         // Le texte saisi reste en place, et l'adresse est proposée en secours.
         etat.textContent = `${echec} ${email}.`;
-        // En local seulement : la vraie réponse du service, pour l'activation et le dépannage
-        if (import.meta.env.DEV) etat.textContent += ` [Réponse de FormSubmit : ${(erreur as Error).message}]`;
+        // En local seulement : la vraie réponse du relais, pour le dépannage
+        if (import.meta.env.DEV) etat.textContent += ` [Réponse du relais : ${(erreur as Error).message}]`;
       } finally {
         bouton.disabled = false;
       }
