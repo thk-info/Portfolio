@@ -46,4 +46,3 @@ homelab:
     envoi: Envoi en cours…
     succes: Merci, votre message est envoyé. Je vous réponds par e-mail.
     echec: "L'envoi n'a pas fonctionné. Votre texte est toujours là : écrivez-moi à"
-    aide: Votre message m'arrive sur Telegram, par un relais hébergé chez Cloudflare.

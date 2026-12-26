@@ -25,7 +25,6 @@ const f = pages.homelab.formulaire;
     <label>{f.champs.projet}<textarea name="projet" rows="6" maxlength="3000" required placeholder={f.exemple}></textarea></label>
     <div class="actions"><button type="submit" class="btn btn-clair">{f.bouton}</button></div>
     <p class="etat" role="status"></p>
-    <p class="aide">{f.aide}</p>
   </form>
 </div>
 
@@ -46,7 +45,7 @@ const f = pages.homelab.formulaire;
   .actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--esp-4); }
   button { cursor: pointer; font-family: inherit; }
   .btn[disabled] { opacity: 0.6; cursor: wait; }
-  .aide, .etat { margin: 0; color: var(--texte-2); font-size: 0.9rem; }
+  .etat { margin: 0; color: var(--texte-2); font-size: 0.9rem; }
   .etat:empty { display: none; }
   .etat { color: var(--blanc); font-size: 1rem; }
   .etat.ok { color: var(--accent); }
